@@ -1,0 +1,119 @@
+import {
+  DOOR_WIDTH,
+  fitOpening,
+  openingsOverlap,
+  PRESETS,
+  SIZE_LIMITS,
+  WINDOW_WIDTH,
+  type RoomSize,
+} from '../room'
+import { useRoom } from '../store'
+import { formatLength } from '../units'
+import { Choice } from './Choice'
+import { FloorPlan } from './FloorPlan'
+import { LengthField } from './LengthField'
+import { OpeningFields } from './OpeningFields'
+
+const DIMENSIONS: { key: keyof RoomSize; label: string }[] = [
+  { key: 'width', label: 'Width' },
+  { key: 'length', label: 'Length' },
+  { key: 'height', label: 'Ceiling height' },
+]
+
+/** Keeps a length such as "3.4 m" together on one line. */
+function unbroken(text: string) {
+  return text.replaceAll(' ', '\u00a0')
+}
+
+function isSameSize(a: RoomSize, b: RoomSize) {
+  return DIMENSIONS.every(({ key }) => Math.abs(a[key] - b[key]) < 0.005)
+}
+
+/** The first screen: the size of the room, and where its door and window are. */
+export function RoomSetup() {
+  const { units, size, door, window, setUnits, setSize, setDoor, setWindow } = useRoom()
+  const overlapping = openingsOverlap(fitOpening(door, size), fitOpening(window, size))
+
+  return (
+    <div className="setup">
+      <main className="controls">
+        <header>
+          <h1>DormDraft</h1>
+          <p>
+            Plan your dorm room in 3D before move-in day. Drop in real-size
+            furniture, calculate costs, split the space with roommates, and share
+            the layout with one link.
+          </p>
+        </header>
+
+        <section className="group">
+          <h2>Room size</h2>
+          <Choice
+            label="Measure in"
+            options={['metres', 'feet'] as const}
+            value={units}
+            onChange={setUnits}
+          />
+          <div className="presets" role="group" aria-label="Typical rooms">
+            {PRESETS.map((preset) => (
+              <button
+                key={preset.name}
+                type="button"
+                aria-pressed={isSameSize(preset.size, size)}
+                onClick={() => setSize(preset.size)}
+              >
+                <strong>{preset.name}</strong>
+                <span>
+                  {unbroken(formatLength(preset.size.width, units))} by{' '}
+                  {unbroken(formatLength(preset.size.length, units))}
+                </span>
+              </button>
+            ))}
+          </div>
+          {DIMENSIONS.map(({ key, label }) => (
+            <LengthField
+              key={key}
+              label={label}
+              value={size[key]}
+              range={SIZE_LIMITS[key]}
+              units={units}
+              onChange={(metres) => setSize({ [key]: metres })}
+            />
+          ))}
+        </section>
+
+        <OpeningFields
+          title="Door"
+          opening={door}
+          widthRange={DOOR_WIDTH}
+          size={size}
+          units={units}
+          onChange={setDoor}
+        />
+        <OpeningFields
+          title="Window"
+          opening={window}
+          widthRange={WINDOW_WIDTH}
+          size={size}
+          units={units}
+          onChange={setWindow}
+        />
+
+        <div className="next-step">
+          <a className="button" href="#planner">
+            See this room in 3D
+          </a>
+        </div>
+      </main>
+
+      <aside className="floor" aria-label="Floor plan">
+        <FloorPlan size={size} door={door} window={window} units={units} />
+        <p className="floor-note" role="status">
+          {overlapping
+            ? 'The door and window overlap. Move one of them along the wall.'
+            : 'Each floor tile is 1 foot (30 cm) across.'}
+        </p>
+      </aside>
+    </div>
+  )
+}
