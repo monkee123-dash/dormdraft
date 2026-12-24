@@ -73,3 +73,14 @@ Not covered yet. Topics to cover:
 - **The part after the #, `App.tsx`:** why it never reaches a server, so the names in a link stay between the people who have it.
 - **Never trusting a link, `readLayout` in `layout.ts`:** what someone could put in a link they wrote themselves, and how each value is checked.
 - **Looking without touching, `SharedRoom.tsx`:** why a shared room stays out of the store until "Edit a copy" is pressed.
+
+## Step 8: the packing list and budget
+
+Not covered yet. Topics to cover:
+
+- **The list is worked out, not stored, `makeList` in `packingList.ts`:** why moving a desk in the 3D view changes whose list it is on.
+- **What is stored, `furniture.ts`:** where a piece comes from, its tick and its typed price, and why those can't be worked out.
+- **Typed price before shop price, `priceOf` in `packingList.ts`:** how one rule decides which price counts.
+- **Reading a typed price, `parseMoney` in `money.ts`:** why the comma in "49,99" and the one in "1,299" mean different things.
+- **Decimals that don't add up, `toCents` in `money.ts`:** why 0.1 + 0.2 isn't exactly 0.3 on a computer.
+- **One list, two uses, `ListScreen.tsx`:** how leaving out `onChange` makes the same screen view only for a shared link.
