@@ -101,3 +101,9 @@ test('leaves out sides that touch something', () => {
   const spaces = spaceAround(item, [item, piece({ x: 1.5, z: 0.5 })], room)
   expect(spaces.map(({ side }) => side)).toEqual(['bottom'])
 })
+
+test('leaves out a side that runs into another piece', () => {
+  const item = piece({ x: 2, z: 2.5 })
+  const spaces = spaceAround(item, [item, piece({ x: 1.2, z: 2.5 })], room)
+  expect(spaces.map(({ side }) => side)).toEqual(['right', 'top', 'bottom'])
+})

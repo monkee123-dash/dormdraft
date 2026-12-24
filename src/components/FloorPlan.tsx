@@ -1,16 +1,18 @@
 import {
   describeRoom,
+  doorSwing,
   fitOpening,
   solidStretches,
   wallLength,
   WALLS,
+  type Door,
   type Opening,
   type RoomSize,
   type Wall,
 } from '../room'
 import { FOOT, formatLength, type Units } from '../units'
 
-type Props = { size: RoomSize; door: Opening; window: Opening; units: Units }
+type Props = { size: RoomSize; door: Door; window: Opening; units: Units }
 
 // The floor carries on past the drawing so it fills a panel of any shape.
 const FAR = 60
@@ -27,6 +29,19 @@ function Strip(props: { wall: Wall; from: number; to: number; size: RoomSize; cl
   const start = pointOn(props.wall, props.from, props.size)
   const end = pointOn(props.wall, props.to, props.size)
   return <line className={props.className} x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
+}
+
+/** The quarter circle of floor the door needs to open. */
+function Swing({ door, size, strokeWidth }: { door: Door; size: RoomSize; strokeWidth: number }) {
+  const { hinge, shut, open, radius, clockwise } = doorSwing(door, size)
+  const arc = `A${radius} ${radius} 0 0 ${clockwise ? 1 : 0} ${open.x} ${open.z}`
+  return (
+    <path
+      className="swing"
+      strokeWidth={strokeWidth}
+      d={`M${shut.x} ${shut.z}${arc}L${hinge.x} ${hinge.z}`}
+    />
+  )
 }
 
 /** A name just inside the room, next to its door or window. */
@@ -74,6 +89,7 @@ export function FloorPlan({ size, door, window, units }: Props) {
         d={`M${-FAR} ${-FAR}H${FAR}V${FAR}H${-FAR}Z M0 0H${width}V${length}H0Z`}
       />
 
+      <Swing door={openings.door} size={size} strokeWidth={0.025 * scale} />
       <g strokeWidth={0.1 * scale}>
         {WALLS.map((wall) => {
           const cuts = Object.values(openings).filter((opening) => opening.wall === wall)

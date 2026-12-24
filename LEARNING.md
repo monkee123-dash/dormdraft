@@ -51,3 +51,14 @@ Not covered yet. Topics to cover:
 - **Finding sizes in text, `sizes.ts`:** regular expressions, and why clearer ways of writing a size win over vague ones.
 - **Shapes from numbers, `furnitureParts.ts`:** how a desk is worked out from its width, depth and height, so it is to scale but isn't a copy of the photo.
 - **When a shop says no, `shopLink.ts`:** what the app can still learn from the link itself.
+
+## Step 6: overlap and door warnings, and measurements
+
+Not covered yet. Topics to cover:
+
+- **When two rectangles overlap, `areasOverlap` in `furniture.ts`:** four comparisons, and why pieces that only touch are fine.
+- **A door sweeps a quarter circle, `doorSwing` in `room.ts` and `blocksSwing` in `checks.ts`:** how the nearest point of a piece to the hinge decides whether the door hits it.
+- **Every pair once, `findProblems` in `checks.ts`:** how the app compares each piece with all the others without doing it twice.
+- **Things that may share floor, `canShareFloor` in `checks.ts`:** why rugs and chairs get their own rule.
+- **Space around a piece, `spaceAround` in `checks.ts`:** how the app finds what is next to each side.
+- **Worked out, not stored, `Planner.tsx`:** why warnings are calculated from the furniture each time instead of being kept in the store.

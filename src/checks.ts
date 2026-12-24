@@ -111,7 +111,10 @@ export function spaceAround(item: Item, items: Item[], room: RoomSize): Space[] 
     for (const other of others) {
       const stretch = [Math.max(area[near], other[near]), Math.min(area[far], other[far])]
       const ahead = (other[facing[side]] - start) * forward
-      if (stretch[1] - stretch[0] <= TOUCHING || ahead < -TOUCHING || ahead >= distance) continue
+      const reach = (other[side] - start) * forward
+      // Skip what isn't level with the piece, is behind this side, or is further
+      // away. Something overlapping this side is at 0, so there is no space there.
+      if (stretch[1] - stretch[0] <= TOUCHING || reach <= TOUCHING || ahead >= distance) continue
       distance = Math.max(ahead, 0)
       shared = stretch
     }

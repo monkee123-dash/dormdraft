@@ -10,10 +10,12 @@ import {
   type Group,
 } from 'three'
 import {
+  doorSwing,
   solidStretches,
   wallLength,
   wallPieces,
   WALLS,
+  type DoorHole,
   type Hole,
   type RoomSize,
   type Wall,
@@ -23,7 +25,7 @@ import { FOOT } from '../units'
 
 export type View = '3D' | 'top-down'
 
-type Props = { size: RoomSize; door: Hole; window: Hole }
+type Props = { size: RoomSize; door: DoorHole; window: Hole }
 
 // The scene uses the plan's own numbers: x runs left to right, z runs top to
 // bottom, and y is height. The room's top left corner is at 0, 0.
@@ -41,6 +43,10 @@ const COLORS = {
   door: '#f0b429',
   window: '#9fd3ea',
 }
+export const WARNING = '#b3261e'
+
+/** On the plan, marks are drawn above all furniture so nothing hides them. */
+export const ABOVE_FURNITURE = 6
 
 // Each wall has one flat shade, picked so that walls that meet look different.
 // Shading them with lights would show the joins between the pieces of a wall.
@@ -146,9 +152,13 @@ function Tape({ wall, size, door, window }: WallProps) {
   ))
 }
 
-function Door({ hole, size, ghost }: { hole: Hole; size: RoomSize; ghost: boolean }) {
+function DoorLeaf({ hole, size, ghost }: { hole: DoorHole; size: RoomSize; ghost: boolean }) {
   const { wall, offset, width, bottom, top } = hole
-  const handle = offset + width - 0.1
+  // The handle is at the free edge, and reaches back towards the hinges.
+  const [handleFrom, handleTo] =
+    hole.hinge === 'start'
+      ? [offset + width - 0.16, offset + width - 0.08]
+      : [offset + 0.08, offset + 0.16]
   const material = { transparent: ghost, opacity: ghost ? 0.4 : 1, depthWrite: !ghost }
   return (
     <>
@@ -163,8 +173,8 @@ function Door({ hole, size, ghost }: { hole: Hole; size: RoomSize; ghost: boolea
       </WallBox>
       <WallBox
         {...{ wall, size }}
-        from={handle - 0.06}
-        to={handle + 0.02}
+        from={handleFrom}
+        to={handleTo}
         bottom={0.98}
         top={1.01}
         out={-0.02}
@@ -173,6 +183,36 @@ function Door({ hole, size, ghost }: { hole: Hole; size: RoomSize; ghost: boolea
         <meshLambertMaterial color="#17303f" {...material} />
       </WallBox>
     </>
+  )
+}
+
+/** The quarter circle of floor the door needs to open. Red when something is in it. */
+function Swing({ door, size, view, blocked }: {
+  door: DoorHole
+  size: RoomSize
+  view: View
+  blocked: boolean
+}) {
+  const { hinge, shut, open, radius, clockwise } = doorSwing(door, size)
+  // Circles are drawn anticlockwise, so start from the edge that comes first.
+  const first = clockwise ? open : shut
+  const start = Math.atan2(hinge.z - first.z, first.x - hinge.x)
+  const color = blocked ? WARNING : COLORS.door
+  const line = 0.025
+  return (
+    <group
+      position={[hinge.x, view === 'top-down' ? ABOVE_FURNITURE : 0.002, hinge.z]}
+      rotation-x={-Math.PI / 2}
+    >
+      <mesh>
+        <circleGeometry args={[radius, 48, start, Math.PI / 2]} />
+        <meshBasicMaterial color={color} transparent opacity={0.25} depthWrite={false} />
+      </mesh>
+      <mesh>
+        <ringGeometry args={[radius - line, radius, 48, 1, start, Math.PI / 2]} />
+        <meshBasicMaterial color={color} />
+      </mesh>
+    </group>
   )
 }
 
@@ -257,7 +297,7 @@ function StandingWall({ wall, size, door, window, view }: WallProps & { view: Vi
   }
   const openings = (isGhost: boolean) => (
     <>
-      {door.wall === wall && <Door hole={door} size={size} ghost={isGhost} />}
+      {door.wall === wall && <DoorLeaf hole={door} size={size} ghost={isGhost} />}
       {window.wall === wall && <Window hole={window} size={size} ghost={isGhost} />}
     </>
   )
@@ -290,7 +330,8 @@ function StandingWall({ wall, size, door, window, view }: WallProps & { view: Vi
 }
 
 /** The empty room: tiled floor, tape, walls, door and window. */
-export function Room3D({ size, door, window, view }: Props & { view: View }) {
+export function Room3D(props: Props & { view: View; doorBlocked: boolean }) {
+  const { size, door, window, view, doorBlocked } = props
   return (
     <>
       <ambientLight intensity={1.9} />
@@ -306,6 +347,7 @@ export function Room3D({ size, door, window, view }: Props & { view: View }) {
         </Floor>
       </group>
 
+      <Swing {...{ door, size, view }} blocked={doorBlocked} />
       {WALLS.map((wall) => (
         <StandingWall key={wall} {...{ wall, size, door, window, view }} />
       ))}

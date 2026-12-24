@@ -27,6 +27,11 @@ export function formatLength(metres: number, units: Units) {
   return inches === 0 ? `${feet} ft` : `${feet} ft ${inches} in`
 }
 
+/** Width and depth together: "1.24 m × 0.64 m". */
+export function formatFootprint(piece: { width: number; depth: number }, units: Units) {
+  return `${formatLength(piece.width, units)} × ${formatLength(piece.depth, units)}`
+}
+
 /** Reads a typed number. Accepts a decimal comma; returns null if it isn't a number. */
 export function parseNumber(text: string) {
   const cleaned = text.trim().replace(',', '.')

@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { fitOpening, wallLength, WALLS, type Opening, type Range, type RoomSize } from '../room'
 import { formatLength, type Units } from '../units'
 import { Choice } from './Choice'
@@ -11,10 +11,13 @@ type Props = {
   size: RoomSize
   units: Units
   onChange: (change: Partial<Opening>) => void
+  /** Controls that only one kind of opening has. */
+  children?: ReactNode
 }
 
 /** The controls for the door or the window: which wall, how wide, how far along. */
-export function OpeningFields({ title, opening, widthRange, size, units, onChange }: Props) {
+export function OpeningFields(props: Props) {
+  const { title, opening, widthRange, size, units, onChange, children } = props
   const sliderId = useId()
   const available = wallLength(opening.wall, size)
   const fitted = fitOpening(opening, size)
@@ -54,6 +57,7 @@ export function OpeningFields({ title, opening, widthRange, size, units, onChang
           onChange={(event) => onChange({ offset: Number(event.target.value) })}
         />
       </div>
+      {children}
     </section>
   )
 }

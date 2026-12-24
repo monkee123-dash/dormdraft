@@ -5,6 +5,7 @@ import {
   PRESETS,
   SIZE_LIMITS,
   WINDOW_WIDTH,
+  type Door,
   type RoomSize,
 } from '../room'
 import { useRoom } from '../store'
@@ -27,6 +28,20 @@ function unbroken(text: string) {
 
 function isSameSize(a: RoomSize, b: RoomSize) {
   return DIMENSIONS.every(({ key }) => Math.abs(a[key] - b[key]) < 0.005)
+}
+
+/** Which side the door hangs on, named the way it looks on the plan. */
+function HingeChoice({ door, onChange }: { door: Door; onChange: (hinge: Door['hinge']) => void }) {
+  const runsAcross = door.wall === 'top' || door.wall === 'bottom'
+  const [start, end] = runsAcross ? ['left', 'right'] : ['top', 'bottom']
+  return (
+    <Choice
+      label="Hinges, seen on the plan"
+      options={[start, end]}
+      value={door.hinge === 'start' ? start : end}
+      onChange={(side) => onChange(side === start ? 'start' : 'end')}
+    />
+  )
 }
 
 /** The first screen: the size of the room, and where its door and window are. */
@@ -89,7 +104,9 @@ export function RoomSetup() {
           size={size}
           units={units}
           onChange={setDoor}
-        />
+        >
+          <HingeChoice door={door} onChange={(hinge) => setDoor({ hinge })} />
+        </OpeningFields>
         <OpeningFields
           title="Window"
           opening={window}
