@@ -98,6 +98,12 @@ export function RoomSetup() {
           units={units}
           onChange={setWindow}
         />
+
+        <div className="next-step">
+          <a className="button" href="#planner">
+            See this room in 3D
+          </a>
+        </div>
       </main>
 
       <aside className="floor" aria-label="Floor plan">
