@@ -7,3 +7,58 @@ Each concept in Darsh's own words, added as it comes up.
 - **React component:** a function that tells what should appear on the screen. Ours is `App`.
 - **If `<App />` is removed from `main.tsx`:** you would see just a box, because there is nothing in the box now.
 - **Vite:** runs it while we build, and it also bundles it up nicely for Vercel to host.
+
+## Step 2: the room setup screen
+
+Not covered yet. Darsh and Claude will go through this once the app is finished. Topics to cover:
+
+- **Store (Zustand), `store.ts`:** one place that holds the room, so every screen reads the same numbers.
+- **One unit inside, two outside, `units.ts`:** every length is kept in metres and only turned into feet and inches for display.
+- **State while typing, `LengthField.tsx`:** why a half-typed number is kept apart from the real room size.
+- **Asked for and fitted, `fitOpening` in `room.ts`:** why the door returns to its place when a room shrinks and then grows.
+- **SVG and `viewBox`, `FloorPlan.tsx`:** how the plan is drawn in metres and still fits any screen.
+- **Tests, `room.test.ts` and `units.test.ts`:** what they check and why those parts were worth testing.
+
+## Step 3: the 3D and top-down views
+
+Not covered yet. Topics to cover:
+
+- **Scene, camera, mesh, material, `RoomCanvas.tsx` and `Room3D.tsx`:** the parts every Three.js picture is made of, and what React Three Fiber adds.
+- **Plan numbers are 3D numbers, `Room3D.tsx`:** x and z come straight from the floor plan, and y is height.
+- **Cutting holes in a wall, `wallPieces` in `room.ts`:** why a wall is built from rectangles around the door and window.
+- **Walls that step aside, `isInTheWay` in `Room3D.tsx`:** how the app knows which walls block the view.
+- **Two cameras, `RoomCanvas.tsx`:** perspective for 3D, orthographic for the plan, and why the plan has no perspective.
+- **Loading only when needed, `App.tsx`:** why the 3D code is a separate download, and how `#planner` in the address makes the back button work.
+
+## Step 4: adding and moving furniture
+
+Not covered yet. Topics to cover:
+
+- **A piece and an item, `furniture.ts`:** why every item in the room carries its own size.
+- **Snapping, `snapItem` in `furniture.ts`:** how the app decides that a piece is close enough to a wall.
+- **Quarter turns, `footprint` and `rotateItem` in `furniture.ts`:** why turning swaps width and depth, and how a piece stays against its wall.
+- **Finding a free spot, `placeNew` in `furniture.ts`:** how a new piece avoids the door and the other furniture.
+- **From the mouse to the floor, `grab` in `Furniture.tsx`:** how a flat screen position becomes a place in the 3D room (a ray and a plane).
+- **One drag, one job, `RoomCanvas.tsx`:** why the camera holds still while furniture moves.
+
+## Step 5: furniture from a shop link
+
+Not covered yet. Topics to cover:
+
+- **Why there is a small server now, `api/product.ts`:** a browser may not read another site's pages, so Vercel runs this one function for us.
+- **Only opening public websites, `fetchPage.ts`:** what could go wrong when a server opens any link it is given, and how private addresses are refused.
+- **What shops tell search engines, `readPage.ts`:** JSON-LD, the hidden block of data most product pages have.
+- **Finding sizes in text, `sizes.ts`:** regular expressions, and why clearer ways of writing a size win over vague ones.
+- **Shapes from numbers, `furnitureParts.ts`:** how a desk is worked out from its width, depth and height, so it is to scale but isn't a copy of the photo.
+- **When a shop says no, `shopLink.ts`:** what the app can still learn from the link itself.
+
+## Step 6: overlap and door warnings, and measurements
+
+Not covered yet. Topics to cover:
+
+- **When two rectangles overlap, `areasOverlap` in `furniture.ts`:** four comparisons, and why pieces that only touch are fine.
+- **A door sweeps a quarter circle, `doorSwing` in `room.ts` and `blocksSwing` in `checks.ts`:** how the nearest point of a piece to the hinge decides whether the door hits it.
+- **Every pair once, `findProblems` in `checks.ts`:** how the app compares each piece with all the others without doing it twice.
+- **Things that may share floor, `canShareFloor` in `checks.ts`:** why rugs and chairs get their own rule.
+- **Space around a piece, `spaceAround` in `checks.ts`:** how the app finds what is next to each side.
+- **Worked out, not stored, `Planner.tsx`:** why warnings are calculated from the furniture each time instead of being kept in the store.
