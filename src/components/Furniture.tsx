@@ -33,12 +33,13 @@ type PieceProps = {
   selected: boolean
   /** True when a warning is about this piece, which turns it red. */
   hasProblem: boolean
+  editable: boolean
   onGrab: (item: Item, event: ThreeEvent<PointerEvent>) => void
 }
 
-function PieceInRoom({ item, selected, hasProblem, onGrab }: PieceProps) {
+function PieceInRoom({ item, selected, hasProblem, editable, onGrab }: PieceProps) {
   const [hovered, setHovered] = useState(false)
-  useCursor(hovered, 'grab')
+  useCursor(hovered && editable, 'grab')
   const { width, length } = footprint(item)
   return (
     <group position={[item.x, 0, item.z]}>
@@ -76,15 +77,19 @@ function PieceInRoom({ item, selected, hasProblem, onGrab }: PieceProps) {
 type Props = {
   items: Item[]
   size: RoomSize
+  selectedId: number | null
   /** The pieces that warnings are about. */
   problemIds: Set<number>
+  /** False when the furniture can only be looked at. */
+  editable: boolean
   /** Told when a drag starts and ends, so the camera can hold still. */
   onDragging: (dragging: boolean) => void
 }
 
 /** All the furniture. Press on a piece to select it, and keep pressing to drag it. */
-export function Furniture({ items, size, problemIds, onDragging }: Props) {
-  const { selectedId, select, moveItem } = useRoom()
+export function Furniture(props: Props) {
+  const { items, size, selectedId, problemIds, editable, onDragging } = props
+  const { select, moveItem } = useRoom()
   const get = useThree((state) => state.get)
   const stopDrag = useRef<(() => void) | null>(null)
 
@@ -92,6 +97,8 @@ export function Furniture({ items, size, problemIds, onDragging }: Props) {
   useEffect(() => () => stopDrag.current?.(), [])
 
   function grab(item: Item, event: ThreeEvent<PointerEvent>) {
+    // The press then goes to the camera, as if there was only floor.
+    if (!editable) return
     // Only the nearest piece under the pointer is picked up.
     event.stopPropagation()
     if (event.button !== 0 || stopDrag.current) return
@@ -144,6 +151,7 @@ export function Furniture({ items, size, problemIds, onDragging }: Props) {
       item={fitItem(item, size)}
       selected={item.id === selectedId}
       hasProblem={problemIds.has(item.id)}
+      editable={editable}
       onGrab={grab}
     />
   ))
