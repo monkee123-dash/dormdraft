@@ -21,6 +21,12 @@ export type Opening = {
   offset: number
 }
 
+/** A door hangs at one end of its opening and swings into the room. */
+export type Door = Opening & {
+  /** 'start' is the end nearer the corner that `offset` is measured from. */
+  hinge: 'start' | 'end'
+}
+
 /** Something cut out of a longer stretch. */
 type Gap = Pick<Opening, 'offset' | 'width'>
 
@@ -56,10 +62,39 @@ export function wallLength(wall: Wall, size: RoomSize) {
  * user asked for, so an opening goes back to its place if the room grows again.
  * Anything that draws or measures an opening should use the fitted one.
  */
-export function fitOpening(opening: Opening, size: RoomSize): Opening {
+export function fitOpening<T extends Opening>(opening: T, size: RoomSize): T {
   const available = wallLength(opening.wall, size)
   const width = Math.min(opening.width, available)
   return { ...opening, width, offset: clamp(opening.offset, 0, available - width) }
+}
+
+type Point = { x: number; z: number }
+
+/** The point this far along a wall, and this far into the room from it. */
+function pointInside(wall: Wall, along: number, inward: number, size: RoomSize): Point {
+  if (wall === 'top') return { x: along, z: inward }
+  if (wall === 'bottom') return { x: along, z: size.length - inward }
+  if (wall === 'left') return { x: inward, z: along }
+  return { x: size.width - inward, z: along }
+}
+
+/**
+ * The quarter circle a fitted door sweeps over the floor: its hinge, and where
+ * its free edge is when it is shut and when it is wide open.
+ */
+export function doorSwing({ wall, offset, width, hinge }: Door, size: RoomSize) {
+  const end = offset + width
+  const [hinged, free] = hinge === 'start' ? [offset, end] : [end, offset]
+  const swing = {
+    radius: width,
+    hinge: pointInside(wall, hinged, 0, size),
+    shut: pointInside(wall, free, 0, size),
+    open: pointInside(wall, hinged, width, size),
+  }
+  // Which way the door turns as it opens, seen from above.
+  const shut = { x: swing.shut.x - swing.hinge.x, z: swing.shut.z - swing.hinge.z }
+  const open = { x: swing.open.x - swing.hinge.x, z: swing.open.z - swing.hinge.z }
+  return { ...swing, clockwise: shut.x * open.z - shut.z * open.x > 0 }
 }
 
 /** True when two fitted openings share some of the same wall. */
@@ -88,9 +123,10 @@ const ABOVE_WINDOW = 0.15
 
 /** An opening with its bottom and top edges, measured up from the floor. */
 export type Hole = Opening & { bottom: number; top: number }
+export type DoorHole = Door & Hole
 
 /** The door and window as holes in the walls: on their wall and under the ceiling. */
-export function roomHoles(size: RoomSize, door: Opening, window: Opening) {
+export function roomHoles(size: RoomSize, door: Door, window: Opening) {
   return {
     door: { ...fitOpening(door, size), bottom: 0, top: Math.min(DOOR_HEIGHT, size.height) },
     window: {

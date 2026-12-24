@@ -44,7 +44,7 @@ type Placed = Placement & Pick<Piece, 'width' | 'depth'>
 /** How close to a wall a piece has to be dragged before it jumps against it. */
 export const SNAP_DISTANCE = 0.2
 // Adding and subtracting decimals leaves tiny errors, so "touching" allows for them.
-const TOUCHING = 0.000001
+export const TOUCHING = 0.000001
 
 /** How much floor a piece covers from left to right and from top to bottom. */
 export function footprint({ width, depth, turn }: Omit<Placed, 'x' | 'z'>) {
@@ -112,9 +112,10 @@ export function rotateItem<T extends Placed>(item: T, room: RoomSize): T {
 }
 
 /** A rectangle of floor, by its edges. */
-type Area = { left: number; right: number; top: number; bottom: number }
+export type Area = { left: number; right: number; top: number; bottom: number }
 
-function areaOf(item: Placed): Area {
+/** The floor a piece stands on. */
+export function areaOf(item: Placed): Area {
   const { width, length } = footprint(item)
   return {
     left: item.x - width / 2,
@@ -124,7 +125,8 @@ function areaOf(item: Placed): Area {
   }
 }
 
-function areasOverlap(a: Area, b: Area) {
+/** True when two areas share floor. Only touching doesn't count. */
+export function areasOverlap(a: Area, b: Area) {
   return (
     a.left < b.right - TOUCHING &&
     b.left < a.right - TOUCHING &&
@@ -153,11 +155,12 @@ const BACK_WALLS: [Turn, Wall][] = [
 
 /**
  * Finds a place for a new piece: back against a wall, clear of the other
- * furniture and the doorway. In a full room it goes in the middle.
+ * furniture and the doorway. Rugs don't count as in the way. In a full room it goes in the middle.
  * The door has to be fitted to its wall.
  */
 export function placeNew(piece: Piece, others: Item[], door: Opening, room: RoomSize): Piece & Placement {
-  const taken = [...others.map((item) => areaOf(fitItem(item, room))), doorway(door, room)]
+  const inTheWay = others.filter(({ kind }) => kind !== 'rug' || piece.kind === 'rug')
+  const taken = [...inTheWay.map((item) => areaOf(fitItem(item, room))), doorway(door, room)]
 
   for (const [turn, wall] of BACK_WALLS) {
     const { width, length } = footprint({ ...piece, turn })
