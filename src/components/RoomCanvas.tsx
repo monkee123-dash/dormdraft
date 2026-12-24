@@ -1,0 +1,332 @@
+import { useLayoutEffect, useState, type ReactNode } from 'react'
+import { Html, OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei'
+import { Canvas, useThree } from '@react-three/fiber'
+import {
+  MOUSE,
+  TOUCH,
+  Vector3,
+  type OrthographicCamera as FlatCamera,
+  type PerspectiveCamera as Camera3D,
+} from 'three'
+import { spaceAround, type Space } from '../checks'
+import type { DoorHole, Hole, RoomSize, Wall } from '../room'
+import { fitItem, footprint, type Item } from '../furniture'
+import type { Side } from '../roommates'
+import { useRoom } from '../store'
+import { formatFootprint, formatLength, type Units } from '../units'
+import { Furniture } from './Furniture'
+import { ABOVE_FURNITURE, Room3D, type View } from './Room3D'
+
+const FIELD_OF_VIEW = 40
+
+/** How far back the camera has to be for the whole room to fit in the picture. */
+function distanceToFit({ width, length, height }: RoomSize, aspect: number) {
+  const radius = (Math.hypot(width, length, height) / 2) * 1.08
+  const halfAngle = (FIELD_OF_VIEW / 2) * (Math.PI / 180)
+  const narrowest = Math.min(halfAngle, Math.atan(Math.tan(halfAngle) * aspect))
+  return radius / Math.sin(narrowest)
+}
+
+/**
+ * Which corner to look from at first. Walls next to the camera are taken away, so
+ * this picks the corner that leaves the door and window walls standing if it can.
+ */
+function startDirection(openings: Hole[]) {
+  const has = (wall: Wall) => openings.some((opening) => opening.wall === wall)
+  const fromLeft = has('right') && !has('left')
+  const fromTop = has('bottom') && !has('top')
+  return new Vector3(fromLeft ? -0.55 : 0.55, 0.75, fromTop ? -1 : 1)
+}
+
+type CameraProps = {
+  size: RoomSize
+  active: boolean
+  /** True while furniture is dragged, so the same drag doesn't move the camera. */
+  held: boolean
+}
+
+/** The 3D camera: it circles the middle of the room and never goes under the floor. */
+function Orbit({ size, active, held, openings }: CameraProps & { openings: Hole[] }) {
+  const aspect = useThree((state) => state.size.width / state.size.height)
+  const invalidate = useThree((state) => state.invalidate)
+  const [camera, setCamera] = useState<Camera3D | null>(null)
+  const [target] = useState(() => new Vector3(size.width / 2, size.height * 0.25, size.length / 2))
+  const [start] = useState(() => startDirection(openings).add(target))
+  const distance = distanceToFit(size, aspect)
+
+  // When the window changes shape, keep the angle and only move closer or back.
+  useLayoutEffect(() => {
+    if (!camera) return
+    camera.position.sub(target).setLength(distance).add(target)
+    invalidate()
+  }, [camera, target, distance, invalidate])
+
+  return (
+    <>
+      <PerspectiveCamera
+        ref={setCamera}
+        makeDefault={active}
+        fov={FIELD_OF_VIEW}
+        near={0.1}
+        far={200}
+        position={start}
+      />
+      {camera && (
+        <OrbitControls
+          camera={camera}
+          enabled={active && !held}
+          enableDamping={false}
+          target={target}
+          minDistance={1}
+          maxDistance={distance * 2}
+          maxPolarAngle={Math.PI * 0.47}
+        />
+      )}
+    </>
+  )
+}
+
+// Space around the plan for its measurements, in metres for a 4.3 m room. A room
+// that is split needs more, for the names of the roommates.
+const PLAN_MARGIN = { whole: 0.75, split: 1 }
+
+/** How many pixels one metre takes up when the whole plan is in the picture. */
+function planZoom(size: RoomSize, isSplit: boolean, canvas: { width: number; height: number }) {
+  const around = 2 * PLAN_MARGIN[isSplit ? 'split' : 'whole'] * planScale(size)
+  return Math.min(canvas.width / (size.width + around), canvas.height / (size.length + around))
+}
+
+/** The top-down camera: straight above, with no perspective, so sizes stay true. */
+function Overhead({ size, active, held, isSplit }: CameraProps & { isSplit: boolean }) {
+  const canvas = useThree((state) => state.size)
+  const [camera, setCamera] = useState<FlatCamera | null>(null)
+  const [target] = useState(() => new Vector3(size.width / 2, 0, size.length / 2))
+  const [start] = useState(() => new Vector3(0, 20, 0).add(target))
+  const zoom = planZoom(size, isSplit, canvas)
+
+  return (
+    <>
+      <OrthographicCamera
+        ref={setCamera}
+        makeDefault={active}
+        zoom={zoom}
+        position={start}
+        up={[0, 0, -1]}
+      />
+      {camera && (
+        <OrbitControls
+          camera={camera}
+          enabled={active && !held}
+          enableDamping={false}
+          target={target}
+          enableRotate={false}
+          mouseButtons={{ LEFT: MOUSE.PAN, MIDDLE: MOUSE.DOLLY, RIGHT: MOUSE.PAN }}
+          touches={{ ONE: TOUCH.PAN, TWO: TOUCH.DOLLY_PAN }}
+          minZoom={zoom / 2}
+          maxZoom={zoom * 8}
+        />
+      )}
+    </>
+  )
+}
+
+/** Bigger rooms are drawn smaller, so the gaps around labels grow to match. */
+function planScale({ width, length }: RoomSize) {
+  return Math.max(width, length) / 4.3
+}
+
+type LabelProps = { x: number; z: number; turn?: number; className?: string; children: ReactNode }
+
+/** Text lying on the plan at a point on the floor. */
+function Label({ x, z, turn = 0, className = '', children }: LabelProps) {
+  return (
+    <Html
+      position={[x, 0, z]}
+      center
+      pointerEvents="none"
+      wrapperClass="plan-label-holder"
+      zIndexRange={[0, 0]}
+    >
+      <span className={`plan-label ${className}`} style={{ rotate: `${turn}deg` }}>
+        {children}
+      </span>
+    </Html>
+  )
+}
+
+type OpeningLabelProps = { name: string; hole: Hole; size: RoomSize; items: Item[] }
+
+/** The name of the door or window, just inside it. Left out where furniture covers it. */
+function OpeningLabel({ name, hole, size, items }: OpeningLabelProps) {
+  const { wall } = hole
+  const along = hole.offset + hole.width / 2
+  const gap = 0.24 * planScale(size)
+  const { x, z, turn } = {
+    top: { x: along, z: gap, turn: 0 },
+    bottom: { x: along, z: size.length - gap, turn: 0 },
+    left: { x: gap, z: along, turn: -90 },
+    right: { x: size.width - gap, z: along, turn: 90 },
+  }[wall]
+  const isCovered = items.some((item) => {
+    const { width, length } = footprint(item)
+    const reach = 0.2 * planScale(size) // about half the length of the word
+    return Math.abs(item.x - x) < width / 2 + reach && Math.abs(item.z - z) < length / 2 + reach
+  })
+  if (isCovered) return null
+  return <Label {...{ x, z, turn }}>{name}</Label>
+}
+
+// Roughly how much room the size takes up under a name, in pixels.
+const SIZE_LETTER = 7.5
+const TWO_LINES = 44
+
+/** The name of a piece, along its longer side, with its size if there is space for it. */
+function ItemLabel({ item, units, zoom }: { item: Item; units: Units; zoom: number }) {
+  const { width, length } = footprint(item)
+  const sizeText = formatFootprint(item, units)
+  const sizeFits =
+    Math.max(width, length) * zoom > sizeText.length * SIZE_LETTER &&
+    Math.min(width, length) * zoom > TWO_LINES
+  return (
+    <Label className="plan-item" x={item.x} z={item.z} turn={length > width ? -90 : 0}>
+      {item.name}
+      {sizeFits && <small>{sizeText}</small>}
+    </Label>
+  )
+}
+
+/** A measured line from the selected piece to whatever is next to it. */
+function SpaceLine({ space, units }: { space: Space; units: Units }) {
+  const { side, from, to, distance } = space
+  const x = (from.x + to.x) / 2
+  const z = (from.z + to.z) / 2
+  const sideways = side === 'left' || side === 'right'
+  const [thin, tick] = [0.015, 0.12]
+  const strips: [x: number, z: number, along: number, across: number][] = [
+    [x, z, distance, thin],
+    [from.x, from.z, thin, tick],
+    [to.x, to.z, thin, tick],
+  ]
+  return (
+    <>
+      {strips.map(([stripX, stripZ, along, across], index) => (
+        <mesh
+          key={index}
+          position={[stripX, ABOVE_FURNITURE + 0.1, stripZ]}
+          rotation-x={-Math.PI / 2}
+        >
+          <planeGeometry args={sideways ? [along, across] : [across, along]} />
+          <meshBasicMaterial color="#17303f" />
+        </mesh>
+      ))}
+      <Label className="plan-space" x={x} z={z}>
+        {formatLength(distance, units)}
+      </Label>
+    </>
+  )
+}
+
+/** The names and measurements on the top-down view. */
+function PlanLabels({ size, door, window, items, units, sides, selectedId }: LabelsProps) {
+  const isSplit = sides.length > 0
+  const zoom = useThree((state) => planZoom(size, isSplit, state.size))
+  const selected = items.find((item) => item.id === selectedId)
+  const { width, length } = size
+  const scale = planScale(size)
+  const gap = -0.4 * scale
+  // Names of roommates side by side go between the wall and the room's width.
+  const namesOnTop = isSplit && sides[0].area.bottom === length
+  const fitted = items.map((item) => fitItem(item, size))
+  return (
+    <>
+      <Label className="plan-size" x={width / 2} z={namesOnTop ? -0.72 * scale : gap}>
+        {formatLength(width, units)}
+      </Label>
+      {sides.map(({ name, color, area }, index) => (
+        <Label
+          key={index}
+          className="plan-side"
+          x={namesOnTop ? (area.left + area.right) / 2 : width - gap}
+          z={namesOnTop ? -0.33 * scale : (area.top + area.bottom) / 2}
+          turn={namesOnTop ? 0 : 90}
+        >
+          <span
+            style={{
+              color,
+              // No longer than the part of the room it belongs to.
+              maxWidth: zoom * (namesOnTop ? area.right - area.left : area.bottom - area.top) * 0.95,
+            }}
+          >
+            {name}
+          </span>
+        </Label>
+      ))}
+      <Label className="plan-size" x={gap} z={length / 2} turn={-90}>
+        {formatLength(length, units)}
+      </Label>
+      <OpeningLabel name="Door" hole={door} size={size} items={fitted} />
+      <OpeningLabel name="Window" hole={window} size={size} items={fitted} />
+      {fitted.map((item) => (
+        <ItemLabel key={item.id} {...{ item, units, zoom }} />
+      ))}
+      {selected &&
+        spaceAround(selected, items, size).map((space) => (
+          <SpaceLine key={space.side} {...{ space, units }} />
+        ))}
+    </>
+  )
+}
+
+type RoomProps = { size: RoomSize; door: DoorHole; window: Hole }
+
+type LabelsProps = RoomProps & {
+  items: Item[]
+  units: Units
+  sides: Side[]
+  selectedId: number | null
+}
+
+type Props = LabelsProps & {
+  view: View
+  /** The pieces that warnings are about. */
+  problemIds: Set<number>
+  doorBlocked: boolean
+  /** False when the room is only for looking at, as in a shared link. */
+  editable: boolean
+  /** Changing this number puts both cameras back where they started. */
+  resets: number
+}
+
+/** The 3D drawing area. It only redraws when something changes, to save battery. */
+export function RoomCanvas(props: Props) {
+  const { size, door, window, items, units, sides, selectedId } = props
+  const { view, problemIds, doorBlocked, editable, resets } = props
+  const select = useRoom((state) => state.select)
+  const [dragging, setDragging] = useState(false)
+  // The floor fades to white in the distance instead of ending at an edge.
+  const reach = Math.hypot(size.width, size.length)
+  return (
+    <Canvas flat frameloop="demand" dpr={[1, 2]} onPointerMissed={() => select(null)}>
+      <color attach="background" args={['#ffffff']} />
+      {view === '3D' && <fog attach="fog" args={['#ffffff', reach * 3, reach * 7]} />}
+      {/* Both cameras stay, so each view is as you left it when you switch back. */}
+      <Orbit
+        key={`3D ${resets}`}
+        size={size}
+        active={view === '3D'}
+        held={dragging}
+        openings={[door, window]}
+      />
+      <Overhead
+        key={`top-down ${resets}`}
+        size={size}
+        active={view === 'top-down'}
+        held={dragging}
+        isSplit={sides.length > 0}
+      />
+      <Room3D {...{ size, door, window, sides, view, doorBlocked }} />
+      <Furniture {...{ items, size, selectedId, problemIds, editable }} onDragging={setDragging} />
+      {view === 'top-down' && <PlanLabels {...{ size, door, window, items, units, sides, selectedId }} />}
+    </Canvas>
+  )
+}
