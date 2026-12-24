@@ -21,6 +21,10 @@ import {
 } from '../room'
 import { FOOT } from '../units'
 
+export type View = '3D' | 'top-down'
+
+type Props = { size: RoomSize; door: Hole; window: Hole }
+
 // The scene uses the plan's own numbers: x runs left to right, z runs top to
 // bottom, and y is height. The room's top left corner is at 0, 0.
 
@@ -225,18 +229,19 @@ function isInTheWay(wall: Wall, size: RoomSize, { position }: Camera) {
   return position.x > size.width
 }
 
-type WallProps = { wall: Wall; size: RoomSize; door: Hole; window: Hole }
+type WallProps = Props & { wall: Wall }
 
 /**
  * A wall with its door and window. When it stands between the camera and the
  * room it is taken away, leaving its tape and a see-through door or window.
+ * The top-down view is a flat plan, so there only the tape is left.
  */
-function StandingWall({ wall, size, door, window }: WallProps) {
+function StandingWall({ wall, size, door, window, view }: WallProps & { view: View }) {
   const solid = useRef<Group>(null)
   const ghost = useRef<Group>(null)
   // Runs before every frame, so walls come and go while the room is turned.
   useFrame(({ camera }) => {
-    const hidden = isInTheWay(wall, size, camera)
+    const hidden = view === 'top-down' || isInTheWay(wall, size, camera)
     if (solid.current) solid.current.visible = !hidden
     if (ghost.current) ghost.current.visible = hidden
   })
@@ -278,16 +283,14 @@ function StandingWall({ wall, size, door, window }: WallProps) {
       </group>
       <group ref={ghost}>
         <Tape {...{ wall, size, door, window }} />
-        {openings(true)}
+        {view === '3D' && openings(true)}
       </group>
     </>
   )
 }
 
-type Props = { size: RoomSize; door: Hole; window: Hole }
-
 /** The empty room: tiled floor, tape, walls, door and window. */
-export function Room3D({ size, door, window }: Props) {
+export function Room3D({ size, door, window, view }: Props & { view: View }) {
   return (
     <>
       <ambientLight intensity={1.9} />
@@ -304,7 +307,7 @@ export function Room3D({ size, door, window }: Props) {
       </group>
 
       {WALLS.map((wall) => (
-        <StandingWall key={wall} {...{ wall, size, door, window }} />
+        <StandingWall key={wall} {...{ wall, size, door, window, view }} />
       ))}
     </>
   )
