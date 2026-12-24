@@ -7,3 +7,15 @@ DormDraft is built by Darsh with help from Claude (Anthropic).
 - **Claude:** generated the React, Vite and TypeScript starter with `create-vite`, removed its demo content, wrote the first `App.tsx` and `index.css`, and explained them.
 - **Darsh:** chose the idea and the stack, and made the repo.
 - **Darsh (code):** wrote the tagline text in `App.tsx`. Claude put it inside the `<p>` tags.
+
+## Step 2: the room setup screen (Dec 24, 2026)
+
+- **Claude:** designed and wrote all of the code for this step: the room model and its tests, the shared store, the form, the floor plan drawing and the styling. Claude also picked the triple room size and the 2.4 m ceiling, which are estimates.
+- **Darsh:** set what the screen has to do in the project brief (sizes, presets, door, window, metres or feet), and the single and double room sizes it uses. Asked Claude to build without teaching along the way and to explain the whole app once it is finished.
+- **Darsh (code):** none in this step. The tagline from step 1 is still on the page.
+
+## Step 3: the 3D and top-down views (Dec 24, 2026)
+
+- **Claude:** designed and wrote all of the code for this step: the 3D room, both cameras, the switch between views, the planner screen and the tests for the wall pieces. Claude also picked the door height (2.03 m) and the window heights (0.9 m to 2.1 m), which are estimates.
+- **Darsh:** asked for a 3D room with a top-down switch in the project brief, chose Three.js with React Three Fiber, and decided to start this step early.
+- **Darsh (code):** none in this step.

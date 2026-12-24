@@ -1,0 +1,114 @@
+import {
+  describeRoom,
+  fitOpening,
+  solidStretches,
+  wallLength,
+  WALLS,
+  type Opening,
+  type RoomSize,
+  type Wall,
+} from '../room'
+import { FOOT, formatLength, type Units } from '../units'
+
+type Props = { size: RoomSize; door: Opening; window: Opening; units: Units }
+
+// The floor carries on past the drawing so it fills a panel of any shape.
+const FAR = 60
+
+/** Turns "this far along that wall" into a point on the plan. */
+function pointOn(wall: Wall, along: number, size: RoomSize) {
+  if (wall === 'top') return { x: along, y: 0 }
+  if (wall === 'bottom') return { x: along, y: size.length }
+  if (wall === 'left') return { x: 0, y: along }
+  return { x: size.width, y: along }
+}
+
+function Strip(props: { wall: Wall; from: number; to: number; size: RoomSize; className: string }) {
+  const start = pointOn(props.wall, props.from, props.size)
+  const end = pointOn(props.wall, props.to, props.size)
+  return <line className={props.className} x1={start.x} y1={start.y} x2={end.x} y2={end.y} />
+}
+
+/** A name just inside the room, next to its door or window. */
+function OpeningLabel({ name, opening, size, gap }: {
+  name: string
+  opening: Opening
+  size: RoomSize
+  gap: number
+}) {
+  const { x, y } = pointOn(opening.wall, opening.offset + opening.width / 2, size)
+  const inward = { top: [0, gap], bottom: [0, -gap], left: [gap, 0], right: [-gap, 0] }[
+    opening.wall
+  ]
+  const turn = { top: 0, bottom: 0, left: -90, right: 90 }[opening.wall]
+  return (
+    <text transform={`translate(${x + inward[0]} ${y + inward[1]}) rotate(${turn})`}>{name}</text>
+  )
+}
+
+/** The room from above, marked out in tape on a floor of one-foot tiles. */
+export function FloorPlan({ size, door, window, units }: Props) {
+  const { width, length } = size
+  const openings = { door: fitOpening(door, size), window: fitOpening(window, size) }
+
+  // Text and tape scale with the room, so they look the same size on screen.
+  const scale = Math.max(width, length) / 4.3
+  const margin = 0.75 * scale
+  const viewBox = [-margin, -margin, width + margin * 2, length + margin * 2].join(' ')
+
+  const summary = `Room plan, ${describeRoom(size, door, window, units)}`
+
+  return (
+    <svg className="plan" viewBox={viewBox} role="img" aria-label={summary}>
+      <defs>
+        <pattern id="tiles" width={FOOT * 2} height={FOOT * 2} patternUnits="userSpaceOnUse">
+          <rect className="tile-light" width={FOOT * 2} height={FOOT * 2} />
+          <rect className="tile-dark" width={FOOT} height={FOOT} />
+          <rect className="tile-dark" x={FOOT} y={FOOT} width={FOOT} height={FOOT} />
+        </pattern>
+      </defs>
+      <rect x={-FAR} y={-FAR} width={FAR * 2} height={FAR * 2} fill="url(#tiles)" />
+      <path
+        className="outside"
+        fillRule="evenodd"
+        d={`M${-FAR} ${-FAR}H${FAR}V${FAR}H${-FAR}Z M0 0H${width}V${length}H0Z`}
+      />
+
+      <g strokeWidth={0.1 * scale}>
+        {WALLS.map((wall) => {
+          const cuts = Object.values(openings).filter((opening) => opening.wall === wall)
+          return solidStretches(wallLength(wall, size), cuts).map(([from, to]) => (
+            <Strip className="tape" key={`${wall}-${from}`} {...{ wall, from, to, size }} />
+          ))
+        })}
+        <Strip
+          className="window"
+          wall={openings.window.wall}
+          from={openings.window.offset}
+          to={openings.window.offset + openings.window.width}
+          size={size}
+        />
+        <Strip
+          className="door"
+          wall={openings.door.wall}
+          from={openings.door.offset}
+          to={openings.door.offset + openings.door.width}
+          size={size}
+        />
+      </g>
+
+      <g className="opening-labels" fontSize={0.22 * scale}>
+        <OpeningLabel name="Door" opening={openings.door} size={size} gap={0.26 * scale} />
+        <OpeningLabel name="Window" opening={openings.window} size={size} gap={0.26 * scale} />
+      </g>
+      <g className="dimensions" fontSize={0.24 * scale}>
+        <text x={width / 2} y={-0.36 * scale}>
+          {formatLength(width, units)}
+        </text>
+        <text transform={`translate(${-0.36 * scale} ${length / 2}) rotate(-90)`}>
+          {formatLength(length, units)}
+        </text>
+      </g>
+    </svg>
+  )
+}

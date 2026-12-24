@@ -1,12 +1,452 @@
-body {
-  margin: 0;
-  font-family: system-ui, sans-serif;
-  color: #1f2933;
-  background: #f7f5f0;
+/* Painter's tape on a dorm floor: blue tape marks out the room. */
+:root {
+  --ink: #17303f;
+  --ink-soft: #4d6472;
+  --tape: #1f66b0;
+  --tape-pale: #e3edf8;
+  --tile-light: #dfe7e2;
+  --tile-dark: #cfdad3;
+  --line: #8a9ca6;
+  --door: #f0b429;
+  --error: #b3261e;
 }
 
-main {
-  max-width: 40rem;
-  margin: 0 auto;
-  padding: 4rem 1.5rem;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Familjen Grotesk Variable', system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+  color: var(--ink);
+  background: #fff;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--tape);
+  outline-offset: 2px;
+}
+
+/* Layout: controls on the left, the floor filling the rest of the window. */
+.setup {
+  display: grid;
+  grid-template-columns: 27rem minmax(0, 1fr);
+}
+
+.controls {
+  padding: 2rem 2rem 0;
+}
+
+.controls h1 {
+  margin: 0;
+  font-size: 2.5rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.controls header p {
+  margin: 0.75rem 0 0;
+  color: var(--ink-soft);
+}
+
+.group {
+  display: grid;
+  gap: 1rem;
+  margin-top: 2.25rem;
+}
+
+.group h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.field-label {
+  font-weight: 600;
+}
+
+.hint {
+  color: var(--ink-soft);
+  font-size: 0.9375rem;
+}
+
+.hint-error {
+  color: var(--error);
+}
+
+/* Pick one: units and walls */
+.choice {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  padding: 0;
+  margin-bottom: 0.375rem;
+}
+
+.choice-options {
+  display: flex;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+}
+
+.choice-options label {
+  position: relative;
+  flex: 1;
+}
+
+.choice-options input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.choice-options span {
+  display: block;
+  padding: 0.5rem 0.25rem;
+  text-align: center;
+  border-radius: 4px;
+}
+
+.choice-options input:hover + span {
+  background: var(--tape-pale);
+}
+
+.choice-options input:checked + span {
+  color: #fff;
+  background: var(--tape);
+}
+
+.choice-options input:focus-visible + span {
+  outline: 3px solid var(--tape);
+  outline-offset: 3px;
+}
+
+/* Typical rooms */
+.presets {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+}
+
+.presets button {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem;
+  text-align: left;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.presets button:hover {
+  background: var(--tape-pale);
+}
+
+.presets button[aria-pressed='true'] {
+  background: var(--tape-pale);
+  border-color: var(--tape);
+  box-shadow: inset 0 0 0 1.5px var(--tape);
+}
+
+.presets span {
+  font-size: 0.9375rem;
+  line-height: 1.25;
+  color: var(--ink-soft);
+}
+
+/* Lengths */
+.length-field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  column-gap: 1rem;
+}
+
+.length-field .hint {
+  grid-column: 1;
+}
+
+.length-boxes {
+  display: flex;
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  gap: 0.5rem;
+}
+
+.length-box {
+  display: flex;
+  align-items: center;
+  padding-right: 0.625rem;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+}
+
+.length-box input {
+  width: 3.75rem;
+  padding: 0.5rem 0.375rem 0.5rem 0.625rem;
+  text-align: right;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.length-box:focus-within {
+  border-color: var(--tape);
+  box-shadow: 0 0 0 1.5px var(--tape);
+}
+
+.length-box:has([aria-invalid='true']) {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1.5px var(--error);
+}
+
+/* Position along the wall */
+.slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  accent-color: var(--tape);
+}
+
+/* Buttons, and links that act like them */
+.button {
+  display: inline-block;
+  padding: 0.625rem 1.125rem;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  color: #fff;
+  background: var(--tape);
+  border: 1.5px solid var(--tape);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: #18528f;
+}
+
+.button-quiet {
+  padding: 0.5rem 0.875rem;
+  color: var(--ink);
+  background: #fff;
+  border-color: var(--line);
+}
+
+.button-quiet:hover {
+  background: var(--tape-pale);
+}
+
+/* Stays in reach at the bottom of the window while the form scrolls. */
+.next-step {
+  position: sticky;
+  bottom: 0;
+  margin-top: 1.25rem;
+  padding: 1rem 0;
+  background: #fff;
+}
+
+.next-step .button {
+  display: block;
+}
+
+/* Planner */
+.planner {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.planner-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.planner-bar h1 {
+  margin: 0 auto 0 0;
+  font-size: 1.5rem;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+/* The two buttons say enough on screen; the name stays for screen readers. */
+.planner-bar .choice legend {
+  position: absolute;
+  clip-path: inset(50%);
+}
+
+.planner-bar .choice-options span {
+  white-space: nowrap;
+  padding: 0.5rem 0.875rem;
+}
+
+.scene {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.scene-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.plan-label {
+  display: block;
+  font-weight: 600;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.plan-size {
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.notice {
+  max-width: 28rem;
+  margin: 20vh auto 0;
+  padding: 0 1.25rem;
+}
+
+/* The floor */
+.floor {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.plan {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.tile-light {
+  fill: var(--tile-light);
+}
+
+.tile-dark {
+  fill: var(--tile-dark);
+}
+
+.outside {
+  fill: #fff;
+  opacity: 0.6;
+}
+
+.tape,
+.window,
+.door {
+  fill: none;
+}
+
+/* Square caps overshoot the corners a little, the way real tape does. */
+.tape {
+  stroke: var(--tape);
+  stroke-linecap: square;
+}
+
+.window {
+  stroke: #9fd3ea;
+}
+
+.door {
+  stroke: var(--door);
+}
+
+.plan text {
+  fill: var(--ink);
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+
+.dimensions {
+  font-weight: 700;
+}
+
+.opening-labels {
+  font-weight: 600;
+}
+
+.floor-note {
+  position: absolute;
+  bottom: 1rem;
+  left: 50%;
+  width: max-content;
+  max-width: calc(100% - 2rem);
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  background: #fff;
+  border-radius: 4px;
+  transform: translateX(-50%);
+}
+
+/* Phones and small tablets: the floor stays pinned above the controls. */
+@media (max-width: 56rem) {
+  .setup {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .floor {
+    z-index: 1;
+    order: -1;
+    height: 42vh;
+    height: 42svh;
+  }
+
+  .floor-note {
+    bottom: 0.375rem;
+    font-size: 0.875rem;
+  }
+
+  .controls {
+    width: 100%;
+    max-width: 34rem;
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 0;
+  }
+
+  /* The floor already takes half the window, so the button waits below the form. */
+  .next-step {
+    position: static;
+    padding-bottom: 2rem;
+  }
+
+  /* Name first, then the view switch across the full width. */
+  .planner-bar .choice {
+    order: 1;
+    width: 100%;
+  }
 }
