@@ -13,7 +13,7 @@ let lastId = 0
 function piece(change: Partial<Item>): Item {
   lastId += 1
   return {
-    ...{ id: lastId, kind: 'box', name: `Piece ${lastId}`, color: '#fff' },
+    ...{ id: lastId, kind: 'box', name: `Piece ${lastId}`, color: '#fff', source: 'buy' },
     ...{ width: 1, depth: 1, height: 1, x: 2, z: 2.5, turn: 0 },
     ...change,
   }

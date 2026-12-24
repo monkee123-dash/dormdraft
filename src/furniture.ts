@@ -4,6 +4,11 @@
 import type { ItemSize, Kind } from '../shop/kinds'
 import { clamp, type Opening, type Range, type RoomSize, type Wall } from './room'
 
+/** Where a piece comes from: already in the room, brought from home, or bought. */
+export type Source = 'room' | 'home' | 'buy'
+
+export const SOURCES: Source[] = ['room', 'home', 'buy']
+
 /**
  * A piece of furniture before it is in the room. Every piece carries its own
  * size, so it can be any size and not only one from the list below.
@@ -15,6 +20,7 @@ export type Piece = {
   depth: number // back to front
   height: number
   color: string
+  source: Source
   /** Where it is sold, for pieces that came from a shop's link. */
   shop?: { link: string; price: { amount: number; currency: string } | null }
 }
@@ -26,13 +32,13 @@ export const PIECE_LIMITS: Record<keyof ItemSize, Range> = {
 }
 
 // Footprints come from the project brief. The bed is adjustable, so its height
-// is an estimate.
+// is an estimate. Colleges usually provide all of these but the fridge.
 export const CATALOG: Piece[] = [
-  { kind: 'bed', name: 'Twin XL bed', width: 0.9, depth: 2.13, height: 0.6, color: '#f0a58f' },
-  { kind: 'desk', name: 'Desk', width: 1.24, depth: 0.64, height: 0.76, color: '#dcb98a' },
-  { kind: 'dresser', name: 'Dresser', width: 0.79, depth: 0.48, height: 0.94, color: '#c9a0c4' },
-  { kind: 'wardrobe', name: 'Wardrobe', width: 0.91, depth: 0.6, height: 1.82, color: '#a9b98a' },
-  { kind: 'microfridge', name: 'Microfridge', width: 0.47, depth: 0.5, height: 1.14, color: '#c3ccd1' },
+  { kind: 'bed', name: 'Twin XL bed', width: 0.9, depth: 2.13, height: 0.6, color: '#f0a58f', source: 'room' },
+  { kind: 'desk', name: 'Desk', width: 1.24, depth: 0.64, height: 0.76, color: '#dcb98a', source: 'room' },
+  { kind: 'dresser', name: 'Dresser', width: 0.79, depth: 0.48, height: 0.94, color: '#c9a0c4', source: 'room' },
+  { kind: 'wardrobe', name: 'Wardrobe', width: 0.91, depth: 0.6, height: 1.82, color: '#a9b98a', source: 'room' },
+  { kind: 'microfridge', name: 'Microfridge', width: 0.47, depth: 0.5, height: 1.14, color: '#c3ccd1', source: 'buy' },
 ]
 
 /** Quarter turns clockwise, seen from above. At 0 the back faces the top wall. */
@@ -44,6 +50,10 @@ export type Item = Piece &
     id: number
     /** Marked as used by everyone, wherever in the room it stands. */
     shared?: boolean
+    /** A price typed on the list. It counts instead of the shop's. */
+    price?: number
+    /** Ticked off the list: packed or bought. */
+    done?: boolean
   }
 
 type Placement = { x: number; z: number; turn: Turn }

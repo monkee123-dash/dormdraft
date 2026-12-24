@@ -3,8 +3,12 @@ import { persist } from 'zustand/middleware'
 import { placeNew, rotateItem, snapItem, type Item, type Piece } from './furniture'
 import { layoutOf, readLayout, START, type Layout } from './layout'
 import { changeCount, type Split } from './roommates'
+import type { Currency } from './money'
 import { fitOpening, type Door, type Opening, type RoomSize } from './room'
 import type { Units } from './units'
+
+/** The parts of an item that are filled in on the packing list. */
+export type Listing = Partial<Pick<Item, 'source' | 'price' | 'done'>>
 
 type RoomStore = Layout & {
   selectedId: number | null
@@ -20,6 +24,10 @@ type RoomStore = Layout & {
   removeItem: (id: number) => void
   select: (id: number | null) => void
   setShared: (id: number, shared: boolean) => void
+  /** Changes what the packing list says about a piece. */
+  setListing: (id: number, change: Listing) => void
+  setCurrency: (currency: Currency) => void
+  setBudget: (budget: number | null) => void
   setRoommateCount: (count: number) => void
   renameRoommate: (index: number, name: string) => void
   setSplit: (split: Split) => void
@@ -67,6 +75,10 @@ export const useRoom = create<RoomStore>()(
       select: (id) => set({ selectedId: id }),
       setShared: (id, shared) =>
         set(({ items }) => ({ items: changeItem(items, id, (item) => ({ ...item, shared })) })),
+      setListing: (id, change) =>
+        set(({ items }) => ({ items: changeItem(items, id, (item) => ({ ...item, ...change })) })),
+      setCurrency: (currency) => set({ currency }),
+      setBudget: (budget) => set({ budget }),
       setRoommateCount: (count) =>
         set(({ roommates }) => ({ roommates: changeCount(roommates, count) })),
       renameRoommate: (index, name) =>

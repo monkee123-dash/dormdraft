@@ -12,8 +12,10 @@ const items: Item[] = CATALOG.map((piece, index) => ({
   turn: 1,
 }))
 items[4] = { ...items[4], shared: true }
+items[0] = { ...items[0], source: 'home', done: true }
 items[1] = {
   ...items[1],
+  price: 45,
   shop: { link: 'https://www.ikea.com/desk?a=1', price: { amount: 49.99, currency: 'USD' } },
 }
 const layout: Layout = {
@@ -23,6 +25,8 @@ const layout: Layout = {
   items,
   roommates: ['Zoë 🎸', 'Alex'],
   split: 'top to bottom',
+  currency: 'INR',
+  budget: 20000,
 }
 
 test('a layout comes back the same after being saved', () => {
@@ -83,5 +87,23 @@ test('drops pieces that are not furniture and shop links that are not web pages'
 
 test('knows when there is nothing to lose', () => {
   expect(isUntouched({ ...START, units: 'feet' })).toBe(true)
+  expect(isUntouched({ ...START, currency: 'INR' })).toBe(true)
+  expect(isUntouched({ ...START, budget: 100 })).toBe(false)
   expect(isUntouched(layout)).toBe(false)
+})
+
+test('prices that make no sense are dropped', () => {
+  const read = readLayout({
+    ...layout,
+    currency: 'gold',
+    budget: -5,
+    items: [
+      { ...items[0], price: -1, source: 'stolen' },
+      { ...items[0], price: '12' },
+      { ...items[0], price: 1e300 },
+    ],
+  })
+  expect(read).toMatchObject({ currency: 'USD', budget: null })
+  expect(read?.items.map(({ price }) => price)).toEqual([undefined, undefined, undefined])
+  expect(read?.items[0].source).toBe('buy')
 })

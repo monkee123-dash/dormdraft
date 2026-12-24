@@ -23,6 +23,8 @@ export type Part = {
 }
 
 type Size = Pick<Piece, 'width' | 'depth' | 'height'>
+/** What there is to draw. Where a piece comes from doesn't change its shape. */
+type Body = Omit<Piece, 'source' | 'shop'>
 
 function box(
   x: number,
@@ -83,7 +85,7 @@ function cabinet(size: Size, rows: number, columns: number, lift: number, isDoor
   return parts
 }
 
-function bed({ width, depth, height, name }: Piece) {
+function bed({ width, depth, height, name }: Body) {
   if (/\bmattress\b/i.test(name) && height < 0.5) return [box(0, 0, 0, width, height, depth, 'cloth')]
 
   // Shops give the height to the top of the headboard, or of a loft's rails.
@@ -249,7 +251,7 @@ function plainBox({ width, depth, height }: Size) {
 }
 
 /** The shapes that make up a piece of furniture. They never stick out of its size. */
-export function furnitureParts(piece: Piece): Part[] {
+export function furnitureParts(piece: Body): Part[] {
   const { width, depth, height } = piece
   // Too small for legs, doors or cushions, so it is drawn as a plain block.
   const isTiny = Math.min(width, depth, height) < 0.15

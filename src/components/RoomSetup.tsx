@@ -131,7 +131,7 @@ export function RoomSetup() {
             explanation="This removes the furniture, room size and names you have saved here."
             confirm="Start over"
             needsAsking={!isUntouched(room)}
-            onReplace={() => setLayout({ ...START, units })}
+            onReplace={() => setLayout({ ...START, units, currency: room.currency })}
           />
         </p>
 

@@ -54,6 +54,7 @@ export function PieceForm({ start, onClose }: Props) {
       name: name.trim().slice(0, PIECE_NAME_LENGTH) || KINDS[kind].label,
       ...size,
       color: shade,
+      source: 'buy',
       ...(start && { shop: { link: start.link, price: start.price } }),
     })
     onClose(true)
