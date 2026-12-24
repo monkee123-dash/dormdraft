@@ -1,13 +1,15 @@
 import { CATALOG } from '../furniture'
 import { useRoom } from '../store'
 import { formatLength } from '../units'
+import { ShopLink } from './ShopLink'
 
-/** The list of furniture. Clicking a piece puts it in the room. */
+/** Ways to add furniture: a link to a shop, or a typical piece from the list. */
 export function FurniturePanel() {
   const { units, addItem } = useRoom()
   return (
     <section className="furniture-panel" aria-labelledby="furniture-title">
       <h2 id="furniture-title">Add furniture</h2>
+      <ShopLink />
       <ul>
         {CATALOG.map((piece) => (
           <li key={piece.name}>

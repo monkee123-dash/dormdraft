@@ -25,3 +25,9 @@ DormDraft is built by Darsh with help from Claude (Anthropic).
 - **Claude:** designed and wrote all of the code for this step: the furniture list and its rules, dragging, rotating, snapping to walls, the furniture panel and the tests. Claude also picked the bed height (0.6 m), the block colours and how close a piece has to be to a wall to snap (0.2 m).
 - **Darsh:** asked in the project brief for click to add, drag to move, a key to rotate and snapping to walls, set the furniture sizes there, and decided to start this step early.
 - **Darsh (code):** none in this step.
+
+## Step 5: furniture from a shop link (Dec 24, 2026)
+
+- **Claude:** designed and wrote all of the code for this step: the server function that reads a shop page, the size reader and its tests, the 3D shapes for 13 kinds of furniture, and the form for checking a piece. Claude also picked the usual sizes for the kinds that aren't in the brief, which are estimates.
+- **Darsh:** came up with the feature: find furniture online, paste its link and get it in 3D.
+- **Darsh (code):** none in this step.

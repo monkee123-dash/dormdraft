@@ -16,6 +16,8 @@ export type Piece = {
   depth: number // back to front
   height: number
   color: string
+  /** Where it is sold, for pieces that came from a shop's link. */
+  shop?: { link: string; price: { amount: number; currency: string } | null }
 }
 
 // Footprints come from the project brief. The bed is adjustable, so its height
