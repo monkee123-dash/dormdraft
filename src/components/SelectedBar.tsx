@@ -1,0 +1,36 @@
+import { useEffect } from 'react'
+import type { Item } from '../furniture'
+import { useRoom } from '../store'
+
+/** What you can do with the selected piece, by button or by key. */
+export function SelectedBar({ item }: { item: Item }) {
+  const { rotateItem, removeItem, select } = useRoom()
+  const { id, name } = item
+
+  useEffect(() => {
+    function press(event: KeyboardEvent) {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+      // Letters and Backspace belong to a text box while someone types in it.
+      const { target } = event
+      if (target instanceof HTMLInputElement && target.type !== 'radio') return
+
+      if (event.key === 'r' || event.key === 'R') rotateItem(id)
+      else if (event.key === 'Delete' || event.key === 'Backspace') removeItem(id)
+      else if (event.key === 'Escape') select(null)
+    }
+    window.addEventListener('keydown', press)
+    return () => window.removeEventListener('keydown', press)
+  }, [id, rotateItem, removeItem, select])
+
+  return (
+    <div className="floor-note selected-bar" role="group" aria-label={`${name}, selected`}>
+      <b>{name}</b>
+      <button className="button button-quiet" type="button" onClick={() => rotateItem(id)}>
+        Rotate <kbd>R</kbd>
+      </button>
+      <button className="button button-quiet" type="button" onClick={() => removeItem(id)}>
+        Remove <kbd>Del</kbd>
+      </button>
+    </div>
+  )
+}
