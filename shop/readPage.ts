@@ -152,6 +152,11 @@ function withoutShopName(title: string, html: string) {
   return isShop ? title.slice(0, end.index) : title
 }
 
+/** Takes a size off the end of a name: 'Desk - white 28 3/4x19 5/8 "'. */
+function withoutSize(name: string) {
+  return name.replace(/[\s,]+\d[\d\s/.,x×-]*(?:"|″|cm|mm|in)\s*$/i, '') || name
+}
+
 /** Null when the page doesn't look like it is about one product. */
 export function readPage(html: string, pageUrl: string): Product | null {
   const data = readProductData(html)
@@ -167,7 +172,7 @@ export function readPage(html: string, pageUrl: string): Product | null {
     meta(html, 'og:description'),
   ].join('\n')
   return {
-    name: name.slice(0, 120),
+    name: withoutSize(name).slice(0, 120),
     kind,
     // Later ones win, so this goes from the least sure to the surest.
     size: {

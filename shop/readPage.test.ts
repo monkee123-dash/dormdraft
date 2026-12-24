@@ -38,10 +38,11 @@ test('reads a product from the data shops publish for search engines', () => {
 
 test("fills in the size from the page's text", () => {
   const html = pageWith(
-    { '@type': ['Product'], name: 'MICKE Desk, white' },
+    { '@type': ['Product'], name: 'MICKE Desk - white 28 3/4x19 5/8 "' },
     '<ul><li><span>Width:</span> <span>28 3/4 &quot;</span></li><li><b>Depth:</b> 19 5/8 &#34;</li></ul>',
   )
-  const { size } = readPage(html, PAGE)!
+  const { name, size } = readPage(html, PAGE)!
+  expect(name).toBe('MICKE Desk - white')
   expect(size.width).toBeCloseTo(0.73, 2)
   expect(size.depth).toBeCloseTo(0.498, 2)
   expect(size.height).toBeUndefined()

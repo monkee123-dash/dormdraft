@@ -52,7 +52,8 @@ function readSide(text: string): Side {
   const letter = text.trim().toLowerCase()
   if (letter.startsWith('dia')) return 'diameter'
   if (letter.startsWith('w')) return 'width'
-  if (letter.startsWith('h')) return 'height'
+  // Mattresses and rugs have a thickness instead of a height.
+  if (letter.startsWith('h') || letter.startsWith('t')) return 'height'
   if (letter.startsWith('l')) return 'length'
   return 'depth'
 }
@@ -130,7 +131,7 @@ function fromLines(text: string): Sides | null {
   const sides: Sides = {}
   const line = new RegExp(
     `^\\s*(?:(?:overall|product|assembled|total|item)(?: product)?\\s+)?` +
-      `(width|depth|height|length|diameter)(?:\\s*\\([^)]*\\))?\\s*[:\\-–]?\\s*(${NUMBER})\\s*(${UNIT})`,
+      `(width|depth|height|length|diameter|thickness)(?:\\s*\\([^)]*\\))?\\s*[:\\-–]?\\s*(${NUMBER})\\s*(${UNIT})`,
     'gim',
   )
   for (const [, side, value, unit] of text.matchAll(line)) {

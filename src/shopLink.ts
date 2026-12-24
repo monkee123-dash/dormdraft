@@ -12,7 +12,7 @@ export type Lookup = Product & {
 
 const PROBLEMS: Record<string, string> = {
   blocked: "This shop doesn't let other apps read its pages.",
-  missing: 'The shop says this page no longer exists.',
+  missing: "The shop didn't give the app this page.",
   'not-a-product': "This page doesn't look like it is about one product.",
 }
 const CANT_REACH = "The shop's page couldn't be opened just now."

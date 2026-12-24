@@ -135,9 +135,11 @@ const BED_SIZES: [RegExp, number, number][] = [
 export function typicalSize(kind: Kind, name: string): ItemSize {
   const { size } = KINDS[kind]
   if (kind !== 'bed') return size
-  const match = BED_SIZES.find(([words]) => words.test(name.toLowerCase()))
-  if (!match) return size
-  return { ...size, width: match[1] * INCH, depth: match[2] * INCH }
+  const text = name.toLowerCase()
+  const height = text.includes('mattress') ? 0.25 : size.height
+  const match = BED_SIZES.find(([words]) => words.test(text))
+  if (!match) return { ...size, height }
+  return { height, width: match[1] * INCH, depth: match[2] * INCH }
 }
 
 // Longer names come first, so "dark brown" isn't read as "brown".

@@ -133,7 +133,7 @@ function download(url: URL, signal: AbortSignal): Promise<Reply> {
 
 // Pages shops show instead of the product when they think a robot is asking.
 const CHALLENGE =
-  /<title[^>]*>\s*(access denied|robot or human|just a moment|are you a robot|pardon our interruption|attention required)|captcha-delivery|validateCaptcha|px-captcha/i
+  /<title[^>]*>\s*(access denied|robot or human|just a moment|are you a robot|pardon our interruption|attention required)|captcha-delivery|validateCaptcha|px-captcha|opfcaptcha|click the button below to continue shopping/i
 
 /** The page's HTML and its address after any redirects. */
 export async function fetchPage(link: string) {

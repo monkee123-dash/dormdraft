@@ -48,6 +48,14 @@ test("uses a bed's length as its depth, and a desk's as its width", () => {
   expect(inches('48"L x 24"W x 30"H', 'desk')).toEqual({ width: 48, depth: 24, height: 30 })
 })
 
+test("reads a mattress's thickness as its height", () => {
+  expect(inches('Length: 79 1/2 "\nWidth: 59 7/8 "\nThickness: 5 7/8 "', 'bed')).toEqual({
+    width: 59.875,
+    depth: 79.5,
+    height: 5.875,
+  })
+})
+
 test('leaves out parts and packaging', () => {
   expect(inches('Seat width: 17 "\nWidth: 24 "\nPackaging\nWidth: 40 "\nHeight: 6 "', 'chair')).toEqual({
     width: 24,
