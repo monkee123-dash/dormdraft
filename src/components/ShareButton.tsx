@@ -23,7 +23,8 @@ function ShareDialog({ onClose }: { onClose: () => void }) {
   const [message, setMessage] = useState('')
 
   useEffect(() => {
-    makeShareLink(layoutOf(useRoom.getState())).then(setLink, () =>
+    // The budget is nobody else's business, so it stays out of the link.
+    makeShareLink({ ...layoutOf(useRoom.getState()), budget: null }).then(setLink, () =>
       setMessage("The link couldn't be made. Update your browser and try again."),
     )
   }, [])
@@ -42,7 +43,8 @@ function ShareDialog({ onClose }: { onClose: () => void }) {
   return (
     <Dialog title="Share this room" onClose={onClose}>
       <p>
-        Anyone with this link can look at the room as it is now, including the names. They can't
+        Anyone with this link can look at the room as it is now, including the names and the
+        packing list with its prices, but not your budget. They can't
         change yours. If you change the room later, share a new link.
       </p>
       <input

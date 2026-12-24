@@ -1,5 +1,6 @@
 import { lazy, Suspense, useSyncExternalStore } from 'react'
 import { ErrorNotice } from './components/ErrorNotice'
+import { MyList } from './components/MyList'
 import { RoomSetup } from './components/RoomSetup'
 import { SHARE_HASH } from './shareLink'
 
@@ -16,6 +17,7 @@ function subscribe(onChange: () => void) {
 function App() {
   const hash = useSyncExternalStore(subscribe, () => window.location.hash)
   const isShared = hash.startsWith(SHARE_HASH)
+  if (hash === '#list') return <MyList />
   if (hash !== '#planner' && !isShared) return <RoomSetup />
 
   return (
