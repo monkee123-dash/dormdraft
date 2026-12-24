@@ -1,6 +1,8 @@
 // What a room is, and the rules for keeping its door and window on the walls.
 // All lengths are in metres.
 
+import { formatLength, type Units } from './units'
+
 export type Wall = 'top' | 'right' | 'bottom' | 'left'
 
 export const WALLS: Wall[] = ['top', 'right', 'bottom', 'left']
@@ -18,6 +20,9 @@ export type Opening = {
   /** From the wall's left corner (top and bottom walls) or top corner (side walls). */
   offset: number
 }
+
+/** Something cut out of a longer stretch. */
+type Gap = Pick<Opening, 'offset' | 'width'>
 
 export type Range = { min: number; max: number }
 
@@ -63,7 +68,7 @@ export function openingsOverlap(a: Opening, b: Opening) {
 }
 
 /** The solid stretches of a wall once its openings are cut out, as [start, end] pairs. */
-export function solidStretches(length: number, openings: Opening[]) {
+export function solidStretches(length: number, openings: Gap[]) {
   const stretches: [number, number][] = []
   let start = 0
   for (const opening of [...openings].sort((a, b) => a.offset - b.offset)) {
@@ -72,4 +77,54 @@ export function solidStretches(length: number, openings: Opening[]) {
   }
   if (start < length) stretches.push([start, length])
   return stretches
+}
+
+// The setup screen doesn't ask how high openings are, so these are typical
+// heights. They are estimates, like the ceilings above.
+const DOOR_HEIGHT = 2.03
+const WINDOW_SILL = 0.9
+const WINDOW_HEAD = 2.1
+const ABOVE_WINDOW = 0.15
+
+/** An opening with its bottom and top edges, measured up from the floor. */
+export type Hole = Opening & { bottom: number; top: number }
+
+/** The door and window as holes in the walls: on their wall and under the ceiling. */
+export function roomHoles(size: RoomSize, door: Opening, window: Opening) {
+  return {
+    door: { ...fitOpening(door, size), bottom: 0, top: Math.min(DOOR_HEIGHT, size.height) },
+    window: {
+      ...fitOpening(window, size),
+      bottom: WINDOW_SILL,
+      top: Math.min(WINDOW_HEAD, size.height - ABOVE_WINDOW),
+    },
+  }
+}
+
+/** A flat rectangle of wall: how far along it runs, and how high. */
+export type WallPiece = { from: number; to: number; bottom: number; top: number }
+
+/** Splits a wall into solid rectangles that leave its holes open. */
+export function wallPieces(length: number, height: number, holes: Hole[]): WallPiece[] {
+  // Slice the wall at the sides of every hole. Within one slice nothing changes
+  // from left to right, so only the heights are left to work out.
+  const edges = [0, length, ...holes.flatMap((hole) => [hole.offset, hole.offset + hole.width])]
+  const cuts = [...new Set(edges)].sort((a, b) => a - b)
+
+  return cuts.slice(1).flatMap((to, index) => {
+    const from = cuts[index]
+    const middle = (from + to) / 2
+    const gaps = holes
+      .filter((hole) => hole.offset < middle && middle < hole.offset + hole.width)
+      .map((hole) => ({ offset: hole.bottom, width: hole.top - hole.bottom }))
+    return solidStretches(height, gaps).map(([bottom, top]) => ({ from, to, bottom, top }))
+  })
+}
+
+/** The room in a sentence, for people who can't see the drawing. */
+export function describeRoom(size: RoomSize, door: Opening, window: Opening, units: Units) {
+  return (
+    `${formatLength(size.width, units)} wide and ${formatLength(size.length, units)} long. ` +
+    `Door on the ${door.wall} wall, window on the ${window.wall} wall.`
+  )
 }

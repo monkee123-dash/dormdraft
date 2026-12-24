@@ -4,6 +4,7 @@
 export type Units = 'metres' | 'feet'
 
 const METRES_PER_INCH = 0.0254
+export const FOOT = METRES_PER_INCH * 12
 
 export function toFeetAndInches(metres: number) {
   // Round the total first, so 2.99 ft becomes 3 ft 0 in and never 2 ft 12 in.
