@@ -64,7 +64,7 @@ test('copes without product data, or with broken data', () => {
   const html = `<head><meta content="Mini fridge, black - Coolmart" property="og:title">
     <meta property='og:site_name' content='Coolmart'>
     <script type="application/ld+json">{ broken </script></head>`
-  expect(readPage(html, PAGE)).toMatchObject({ name: 'Mini fridge, black', kind: 'fridge', price: null })
+  expect(readPage(html, PAGE)).toMatchObject({ name: 'Mini fridge, black', kind: 'microfridge', price: null })
 })
 
 test('says no to pages that are not about a product', () => {

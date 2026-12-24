@@ -156,7 +156,7 @@ function fromBareRun(text: string, kind: Kind): Sides | null {
   const next = readNumber(second) * unit
   if (third) return { width, depth: next, height: readNumber(third) * unit }
   // With two numbers, storage is sold by width and height, the rest by floor space.
-  const isStorage = ['dresser', 'wardrobe', 'shelves', 'nightstand', 'fridge'].includes(kind)
+  const isStorage = ['dresser', 'wardrobe', 'shelves', 'nightstand', 'microfridge'].includes(kind)
   if (isStorage) return { width, height: next }
   return kind === 'box' || kind === 'lamp' || kind === 'chair' ? null : { width, depth: next }
 }

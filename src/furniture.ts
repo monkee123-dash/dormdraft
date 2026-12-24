@@ -1,9 +1,9 @@
 // What furniture is, and the rules for where it can stand in the room.
 // All lengths are in metres. x and z are plan positions, as in Room3D.
 
+import type { Kind } from '../shop/kinds'
 import { clamp, type Opening, type RoomSize, type Wall } from './room'
 
-export type Kind = 'bed' | 'desk' | 'dresser' | 'wardrobe' | 'microfridge'
 
 /**
  * A piece of furniture before it is in the room. Every piece carries its own

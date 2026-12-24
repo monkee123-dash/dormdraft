@@ -11,7 +11,7 @@ export type Kind =
   | 'nightstand'
   | 'sofa'
   | 'table'
-  | 'fridge'
+  | 'microfridge'
   | 'lamp'
   | 'rug'
   | 'box'
@@ -45,7 +45,7 @@ export const KINDS: Record<Kind, KindInfo> = {
     color: '#e8e4da',
     words: /\b(lamps?|torchiere)\b/,
   },
-  fridge: {
+  microfridge: {
     label: 'Fridge',
     size: { width: 0.47, depth: 0.5, height: 1.14 },
     color: '#e9ebec',
