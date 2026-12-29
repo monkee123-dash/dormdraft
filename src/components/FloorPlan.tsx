@@ -1,4 +1,5 @@
 import {
+  describeRoom,
   fitOpening,
   solidStretches,
   wallLength,
@@ -7,11 +8,10 @@ import {
   type RoomSize,
   type Wall,
 } from '../room'
-import { formatLength, type Units } from '../units'
+import { FOOT, formatLength, type Units } from '../units'
 
 type Props = { size: RoomSize; door: Opening; window: Opening; units: Units }
 
-const FOOT = 0.3048
 // The floor carries on past the drawing so it fills a panel of any shape.
 const FAR = 60
 
@@ -56,9 +56,7 @@ export function FloorPlan({ size, door, window, units }: Props) {
   const margin = 0.75 * scale
   const viewBox = [-margin, -margin, width + margin * 2, length + margin * 2].join(' ')
 
-  const summary =
-    `Room plan, ${formatLength(width, units)} wide and ${formatLength(length, units)} long. ` +
-    `Door on the ${door.wall} wall, window on the ${window.wall} wall.`
+  const summary = `Room plan, ${describeRoom(size, door, window, units)}`
 
   return (
     <svg className="plan" viewBox={viewBox} role="img" aria-label={summary}>
