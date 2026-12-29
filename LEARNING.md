@@ -29,3 +29,14 @@ Not covered yet. Topics to cover:
 - **Walls that step aside, `isInTheWay` in `Room3D.tsx`:** how the app knows which walls block the view.
 - **Two cameras, `RoomCanvas.tsx`:** perspective for 3D, orthographic for the plan, and why the plan has no perspective.
 - **Loading only when needed, `App.tsx`:** why the 3D code is a separate download, and how `#planner` in the address makes the back button work.
+
+## Step 4: adding and moving furniture
+
+Not covered yet. Topics to cover:
+
+- **A piece and an item, `furniture.ts`:** why every item in the room carries its own size.
+- **Snapping, `snapItem` in `furniture.ts`:** how the app decides that a piece is close enough to a wall.
+- **Quarter turns, `footprint` and `rotateItem` in `furniture.ts`:** why turning swaps width and depth, and how a piece stays against its wall.
+- **Finding a free spot, `placeNew` in `furniture.ts`:** how a new piece avoids the door and the other furniture.
+- **From the mouse to the floor, `grab` in `Furniture.tsx`:** how a flat screen position becomes a place in the 3D room (a ray and a plane).
+- **One drag, one job, `RoomCanvas.tsx`:** why the camera holds still while furniture moves.

@@ -19,3 +19,9 @@ DormDraft is built by Darsh with help from Claude (Anthropic).
 - **Claude:** designed and wrote all of the code for this step: the 3D room, both cameras, the switch between views, the planner screen and the tests for the wall pieces. Claude also picked the door height (2.03 m) and the window heights (0.9 m to 2.1 m), which are estimates.
 - **Darsh:** asked for a 3D room with a top-down switch in the project brief, chose Three.js with React Three Fiber, and decided to start this step early.
 - **Darsh (code):** none in this step.
+
+## Step 4: adding and moving furniture (Dec 24, 2026)
+
+- **Claude:** designed and wrote all of the code for this step: the furniture list and its rules, dragging, rotating, snapping to walls, the furniture panel and the tests. Claude also picked the bed height (0.6 m), the block colours and how close a piece has to be to a wall to snap (0.2 m).
+- **Darsh:** asked in the project brief for click to add, drag to move, a key to rotate and snapping to walls, set the furniture sizes there, and decided to start this step early.
+- **Darsh (code):** none in this step.

@@ -309,15 +309,87 @@ input {
   padding: 0.5rem 0.875rem;
 }
 
+.planner-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
 .scene {
   position: relative;
   flex: 1;
+  min-width: 0;
   min-height: 0;
+}
+
+/* Click a piece to put it in the room. */
+.furniture-panel {
+  width: 15rem;
+  padding: 0.5rem 1.25rem 1.25rem;
+  overflow-y: auto;
+}
+
+.furniture-panel h2 {
+  margin: 0 0 0.75rem;
+  font-size: 1.25rem;
+  line-height: 1.1;
+}
+
+.furniture-panel ul {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.furniture-panel button {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  text-align: left;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.furniture-panel button:hover {
+  background: var(--tape-pale);
+}
+
+.furniture-panel b,
+.furniture-panel small {
+  display: block;
+  line-height: 1.25;
+}
+
+.furniture-panel b {
+  font-weight: 600;
+}
+
+.furniture-panel small {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.swatch {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 1.5px solid var(--ink);
 }
 
 .scene-canvas {
   position: absolute;
   inset: 0;
+}
+
+/* Presses go through a label to the furniture under it. */
+.plan-label-holder {
+  pointer-events: none;
 }
 
 .plan-label {
@@ -330,6 +402,10 @@ input {
 .plan-size {
   font-size: 1.375rem;
   font-weight: 700;
+}
+
+.plan-item {
+  font-size: 0.9375rem;
 }
 
 .notice {
@@ -413,6 +489,37 @@ input {
   transform: translateX(-50%);
 }
 
+/* Takes the note's place while a piece is selected. */
+.selected-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-radius: 8px;
+}
+
+.selected-bar b {
+  margin-right: 0.5rem;
+  font-weight: 600;
+}
+
+.selected-bar kbd {
+  margin-left: 0.25rem;
+  padding: 0 0.3125rem;
+  font: inherit;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+/* A touch screen has no keys to press. */
+@media (hover: none) {
+  .selected-bar kbd {
+    display: none;
+  }
+}
+
 /* Phones and small tablets: the floor stays pinned above the controls. */
 @media (max-width: 56rem) {
   .setup {
@@ -429,6 +536,32 @@ input {
   .floor-note {
     bottom: 0.375rem;
     font-size: 0.875rem;
+  }
+
+  /* The furniture list becomes a strip under the room that scrolls sideways. */
+  .planner-body {
+    flex-direction: column-reverse;
+  }
+
+  .furniture-panel {
+    width: 100%;
+    padding: 0.75rem 1.25rem;
+  }
+
+  .furniture-panel h2 {
+    margin-bottom: 0.5rem;
+    font-size: 1.0625rem;
+  }
+
+  .furniture-panel ul {
+    display: flex;
+    margin: 0 -1.25rem;
+    padding: 0.25rem 1.25rem;
+    overflow-x: auto;
+  }
+
+  .furniture-panel button {
+    white-space: nowrap;
   }
 
   .controls {
