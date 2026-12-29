@@ -1,6 +1,6 @@
 import { CATALOG } from '../furniture'
 import { useRoom } from '../store'
-import { formatLength } from '../units'
+import { formatFootprint } from '../units'
 import { ShopLink } from './ShopLink'
 
 /** Ways to add furniture: a link to a shop, or a typical piece from the list. */
@@ -17,9 +17,7 @@ export function FurniturePanel() {
               <i className="swatch" style={{ background: piece.color }} />
               <span>
                 <b>{piece.name}</b>
-                <small>
-                  {formatLength(piece.width, units)} × {formatLength(piece.depth, units)}
-                </small>
+                <small>{formatFootprint(piece, units)}</small>
               </span>
             </button>
           </li>

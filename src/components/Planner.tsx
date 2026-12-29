@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { findProblems } from '../checks'
 import { describeItems } from '../furniture'
 import { describeRoom, roomHoles } from '../room'
 import { useRoom } from '../store'
@@ -7,6 +8,7 @@ import { FurniturePanel } from './FurniturePanel'
 import type { View } from './Room3D'
 import { RoomCanvas } from './RoomCanvas'
 import { SelectedBar } from './SelectedBar'
+import { Warnings } from './Warnings'
 
 // Loaded with lazy() in App.tsx, which needs a default export.
 /** The second screen: the room in 3D or from above. */
@@ -15,6 +17,9 @@ export default function Planner() {
   const description = `${describeRoom(size, door, window, units)} ${describeItems(items)}`
   const selected = items.find((item) => item.id === selectedId)
   const holes = roomHoles(size, door, window)
+  const problems = findProblems(items, door, size)
+  const problemIds = new Set(problems.flatMap(({ ids }) => ids))
+  const doorBlocked = problems.some((problem) => problem.blocksDoor)
   const [view, setView] = useState<View>('3D')
   const [resets, setResets] = useState(0)
 
@@ -47,8 +52,12 @@ export default function Planner() {
             role="img"
             aria-label={`${view === '3D' ? '3D room' : 'Room from above'}, ${description}`}
           >
-            <RoomCanvas {...{ size, units, items, view, resets }} {...holes} />
+            <RoomCanvas
+              {...{ size, units, items, view, resets, problemIds, doorBlocked }}
+              {...holes}
+            />
           </div>
+          <Warnings problems={problems} />
           {selected ? (
             <SelectedBar item={selected} />
           ) : (

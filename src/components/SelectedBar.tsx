@@ -1,10 +1,11 @@
 import { useEffect } from 'react'
 import type { Item } from '../furniture'
 import { useRoom } from '../store'
+import { formatFootprint } from '../units'
 
 /** What you can do with the selected piece, by button or by key. */
 export function SelectedBar({ item }: { item: Item }) {
-  const { rotateItem, removeItem, select } = useRoom()
+  const { units, rotateItem, removeItem, select } = useRoom()
   const { id, name } = item
 
   useEffect(() => {
@@ -24,7 +25,10 @@ export function SelectedBar({ item }: { item: Item }) {
 
   return (
     <div className="floor-note selected-bar" role="group" aria-label={`${name}, selected`}>
-      <b>{name}</b>
+      <span className="selected-piece">
+        <b>{name}</b>
+        <small>{formatFootprint(item, units)}</small>
+      </span>
       <button className="button button-quiet" type="button" onClick={() => rotateItem(id)}>
         Rotate <kbd>R</kbd>
       </button>

@@ -31,3 +31,9 @@ DormDraft is built by Darsh with help from Claude (Anthropic).
 - **Claude:** designed and wrote all of the code for this step: the server function that reads a shop page, the size reader and its tests, the 3D shapes for 13 kinds of furniture, and the form for checking a piece. Claude also picked the usual sizes for the kinds that aren't in the brief, which are estimates.
 - **Darsh:** came up with the feature: find furniture online, paste its link and get it in 3D.
 - **Darsh (code):** none in this step.
+
+## Step 6: overlap and door warnings, and measurements (Dec 24, 2026)
+
+- **Claude:** designed and wrote all of the code for this step: the checks for overlaps and the door's swing with their tests, the red warnings, the hinge choice, and the measurements on the plan. Claude also decided that rugs may lie under furniture, that a chair may be pushed under a desk or table, and that the door always opens into the room.
+- **Darsh:** asked in the project brief for red warnings when furniture overlaps or blocks the door, and for measurements on the plan, and decided to start this step early.
+- **Darsh (code):** none in this step.

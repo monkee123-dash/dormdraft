@@ -62,7 +62,11 @@ test('leaves both holes open where a door and window overlap', () => {
 
 test('keeps the door and window under a low ceiling', () => {
   const opening: Opening = { wall: 'top', width: 1, offset: 0 }
-  const { door, window } = roomHoles({ ...size, height: 2 }, opening, opening)
+  const { door, window } = roomHoles(
+    { ...size, height: 2 },
+    { ...opening, hinge: 'start' },
+    opening,
+  )
   expect(door.top).toBe(2)
   expect(window.top).toBeLessThan(2)
 })

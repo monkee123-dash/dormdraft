@@ -6,6 +6,7 @@ import { fitItem, footprint, type Item } from '../furniture'
 import type { RoomSize } from '../room'
 import { useRoom } from '../store'
 import { FurnitureBody } from './FurnitureBody'
+import { WARNING } from './Room3D'
 
 const TAPE = '#1f66b0'
 const TAPE_WIDTH = 0.05
@@ -30,10 +31,12 @@ function Outline({ width, length }: { width: number; length: number }) {
 type PieceProps = {
   item: Item
   selected: boolean
+  /** True when a warning is about this piece, which turns it red. */
+  hasProblem: boolean
   onGrab: (item: Item, event: ThreeEvent<PointerEvent>) => void
 }
 
-function PieceInRoom({ item, selected, onGrab }: PieceProps) {
+function PieceInRoom({ item, selected, hasProblem, onGrab }: PieceProps) {
   const [hovered, setHovered] = useState(false)
   useCursor(hovered, 'grab')
   const { width, length } = footprint(item)
@@ -56,6 +59,14 @@ function PieceInRoom({ item, selected, onGrab }: PieceProps) {
           <meshBasicMaterial colorWrite={false} depthWrite={false} />
           {selected && <Edges scale={1.004} lineWidth={3} color={TAPE} />}
         </mesh>
+        {hasProblem && (
+          // A touch bigger than the piece, so the red covers its sides cleanly.
+          <mesh position-y={item.height / 2} scale={1.006}>
+            <boxGeometry args={[item.width, item.height, item.depth]} />
+            <meshBasicMaterial color={WARNING} transparent opacity={0.4} depthWrite={false} />
+            {!selected && <Edges lineWidth={2.5} color={WARNING} />}
+          </mesh>
+        )}
       </group>
       {selected && <Outline width={width} length={length} />}
     </group>
@@ -65,12 +76,14 @@ function PieceInRoom({ item, selected, onGrab }: PieceProps) {
 type Props = {
   items: Item[]
   size: RoomSize
+  /** The pieces that warnings are about. */
+  problemIds: Set<number>
   /** Told when a drag starts and ends, so the camera can hold still. */
   onDragging: (dragging: boolean) => void
 }
 
 /** All the furniture. Press on a piece to select it, and keep pressing to drag it. */
-export function Furniture({ items, size, onDragging }: Props) {
+export function Furniture({ items, size, problemIds, onDragging }: Props) {
   const { selectedId, select, moveItem } = useRoom()
   const get = useThree((state) => state.get)
   const stopDrag = useRef<(() => void) | null>(null)
@@ -130,6 +143,7 @@ export function Furniture({ items, size, onDragging }: Props) {
       key={item.id}
       item={fitItem(item, size)}
       selected={item.id === selectedId}
+      hasProblem={problemIds.has(item.id)}
       onGrab={grab}
     />
   ))

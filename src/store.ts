@@ -1,18 +1,18 @@
 import { create } from 'zustand'
 import { placeNew, rotateItem, snapItem, type Item, type Piece } from './furniture'
-import { fitOpening, PRESETS, type Opening, type RoomSize } from './room'
+import { fitOpening, PRESETS, type Door, type Opening, type RoomSize } from './room'
 import type { Units } from './units'
 
 type RoomStore = {
   units: Units
   size: RoomSize
-  door: Opening
+  door: Door
   window: Opening
   items: Item[]
   selectedId: number | null
   setUnits: (units: Units) => void
   setSize: (change: Partial<RoomSize>) => void
-  setDoor: (change: Partial<Opening>) => void
+  setDoor: (change: Partial<Door>) => void
   setWindow: (change: Partial<Opening>) => void
   /** Puts a new piece in a free spot and selects it. */
   addItem: (piece: Piece) => void
@@ -34,7 +34,7 @@ const double = PRESETS[1].size
 export const useRoom = create<RoomStore>()((set) => ({
   units: 'metres',
   size: double,
-  door: { wall: 'bottom', width: 0.9, offset: 0.3 },
+  door: { wall: 'bottom', width: 0.9, offset: 0.3, hinge: 'start' },
   window: { wall: 'top', width: 1.5, offset: 1.4 },
   items: [],
   selectedId: null,

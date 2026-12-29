@@ -1,4 +1,4 @@
-import { useLayoutEffect, useState } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import { Html, OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei'
 import { Canvas, useThree } from '@react-three/fiber'
 import {
@@ -8,12 +8,13 @@ import {
   type OrthographicCamera as FlatCamera,
   type PerspectiveCamera as Camera3D,
 } from 'three'
-import type { Hole, RoomSize, Wall } from '../room'
+import { spaceAround, type Space } from '../checks'
+import type { DoorHole, Hole, RoomSize, Wall } from '../room'
 import { fitItem, footprint, type Item } from '../furniture'
 import { useRoom } from '../store'
-import { formatLength, type Units } from '../units'
+import { formatFootprint, formatLength, type Units } from '../units'
 import { Furniture } from './Furniture'
-import { Room3D, type View } from './Room3D'
+import { ABOVE_FURNITURE, Room3D, type View } from './Room3D'
 
 const FIELD_OF_VIEW = 40
 
@@ -87,18 +88,19 @@ function Orbit({ size, active, held, openings }: CameraProps & { openings: Hole[
 // Space around the plan for its measurements, in metres for a 4.3 m room.
 const PLAN_MARGIN = 0.75
 
+/** How many pixels one metre takes up when the whole plan is in the picture. */
+function planZoom(size: RoomSize, canvas: { width: number; height: number }) {
+  const around = 2 * PLAN_MARGIN * planScale(size)
+  return Math.min(canvas.width / (size.width + around), canvas.height / (size.length + around))
+}
+
 /** The top-down camera: straight above, with no perspective, so sizes stay true. */
 function Overhead({ size, active, held }: CameraProps) {
   const canvas = useThree((state) => state.size)
   const [camera, setCamera] = useState<FlatCamera | null>(null)
   const [target] = useState(() => new Vector3(size.width / 2, 0, size.length / 2))
   const [start] = useState(() => new Vector3(0, 20, 0).add(target))
-  const around = 2 * PLAN_MARGIN * planScale(size)
-  // Zoom is how many pixels one metre takes up.
-  const zoom = Math.min(
-    canvas.width / (size.width + around),
-    canvas.height / (size.length + around),
-  )
+  const zoom = planZoom(size, canvas)
 
   return (
     <>
@@ -131,7 +133,7 @@ function planScale({ width, length }: RoomSize) {
   return Math.max(width, length) / 4.3
 }
 
-type LabelProps = { x: number; z: number; turn?: number; className?: string; children: string }
+type LabelProps = { x: number; z: number; turn?: number; className?: string; children: ReactNode }
 
 /** Text lying on the plan at a point on the floor. */
 function Label({ x, z, turn = 0, className = '', children }: LabelProps) {
@@ -172,18 +174,61 @@ function OpeningLabel({ name, hole, size, items }: OpeningLabelProps) {
   return <Label {...{ x, z, turn }}>{name}</Label>
 }
 
-/** The name of a piece, along its longer side. */
-function ItemLabel({ item }: { item: Item }) {
+// Roughly how much room the size takes up under a name, in pixels.
+const SIZE_LETTER = 7.5
+const TWO_LINES = 44
+
+/** The name of a piece, along its longer side, with its size if there is space for it. */
+function ItemLabel({ item, units, zoom }: { item: Item; units: Units; zoom: number }) {
   const { width, length } = footprint(item)
+  const sizeText = formatFootprint(item, units)
+  const sizeFits =
+    Math.max(width, length) * zoom > sizeText.length * SIZE_LETTER &&
+    Math.min(width, length) * zoom > TWO_LINES
   return (
     <Label className="plan-item" x={item.x} z={item.z} turn={length > width ? -90 : 0}>
       {item.name}
+      {sizeFits && <small>{sizeText}</small>}
     </Label>
+  )
+}
+
+/** A measured line from the selected piece to whatever is next to it. */
+function SpaceLine({ space, units }: { space: Space; units: Units }) {
+  const { side, from, to, distance } = space
+  const x = (from.x + to.x) / 2
+  const z = (from.z + to.z) / 2
+  const sideways = side === 'left' || side === 'right'
+  const [thin, tick] = [0.015, 0.12]
+  const strips: [x: number, z: number, along: number, across: number][] = [
+    [x, z, distance, thin],
+    [from.x, from.z, thin, tick],
+    [to.x, to.z, thin, tick],
+  ]
+  return (
+    <>
+      {strips.map(([stripX, stripZ, along, across], index) => (
+        <mesh
+          key={index}
+          position={[stripX, ABOVE_FURNITURE + 0.1, stripZ]}
+          rotation-x={-Math.PI / 2}
+        >
+          <planeGeometry args={sideways ? [along, across] : [across, along]} />
+          <meshBasicMaterial color="#17303f" />
+        </mesh>
+      ))}
+      <Label className="plan-space" x={x} z={z}>
+        {formatLength(distance, units)}
+      </Label>
+    </>
   )
 }
 
 /** The names and measurements on the top-down view. */
 function PlanLabels({ size, door, window, items, units }: LabelsProps) {
+  const zoom = useThree((state) => planZoom(size, state.size))
+  const selectedId = useRoom((state) => state.selectedId)
+  const selected = items.find((item) => item.id === selectedId)
   const { width, length } = size
   const gap = -0.4 * planScale(size)
   const fitted = items.map((item) => fitItem(item, size))
@@ -198,24 +243,32 @@ function PlanLabels({ size, door, window, items, units }: LabelsProps) {
       <OpeningLabel name="Door" hole={door} size={size} items={fitted} />
       <OpeningLabel name="Window" hole={window} size={size} items={fitted} />
       {fitted.map((item) => (
-        <ItemLabel key={item.id} item={item} />
+        <ItemLabel key={item.id} {...{ item, units, zoom }} />
       ))}
+      {selected &&
+        spaceAround(selected, items, size).map((space) => (
+          <SpaceLine key={space.side} {...{ space, units }} />
+        ))}
     </>
   )
 }
 
-type RoomProps = { size: RoomSize; door: Hole; window: Hole }
+type RoomProps = { size: RoomSize; door: DoorHole; window: Hole }
 
 type LabelsProps = RoomProps & { items: Item[]; units: Units }
 
 type Props = LabelsProps & {
   view: View
+  /** The pieces that warnings are about. */
+  problemIds: Set<number>
+  doorBlocked: boolean
   /** Changing this number puts both cameras back where they started. */
   resets: number
 }
 
 /** The 3D drawing area. It only redraws when something changes, to save battery. */
-export function RoomCanvas({ size, door, window, items, units, view, resets }: Props) {
+export function RoomCanvas(props: Props) {
+  const { size, door, window, items, units, view, problemIds, doorBlocked, resets } = props
   const select = useRoom((state) => state.select)
   const [dragging, setDragging] = useState(false)
   // The floor fades to white in the distance instead of ending at an edge.
@@ -238,8 +291,8 @@ export function RoomCanvas({ size, door, window, items, units, view, resets }: P
         active={view === 'top-down'}
         held={dragging}
       />
-      <Room3D {...{ size, door, window, view }} />
-      <Furniture {...{ items, size }} onDragging={setDragging} />
+      <Room3D {...{ size, door, window, view, doorBlocked }} />
+      <Furniture {...{ items, size, problemIds }} onDragging={setDragging} />
       {view === 'top-down' && <PlanLabels {...{ size, door, window, items, units }} />}
     </Canvas>
   )
