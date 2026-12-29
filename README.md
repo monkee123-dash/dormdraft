@@ -9,3 +9,9 @@ You need Node.js 22.12 or newer.
 npm install
 npm run dev
 ```
+
+To run the tests:
+
+```
+npm test
+```
