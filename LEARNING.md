@@ -40,3 +40,14 @@ Not covered yet. Topics to cover:
 - **Finding a free spot, `placeNew` in `furniture.ts`:** how a new piece avoids the door and the other furniture.
 - **From the mouse to the floor, `grab` in `Furniture.tsx`:** how a flat screen position becomes a place in the 3D room (a ray and a plane).
 - **One drag, one job, `RoomCanvas.tsx`:** why the camera holds still while furniture moves.
+
+## Step 5: furniture from a shop link
+
+Not covered yet. Topics to cover:
+
+- **Why there is a small server now, `api/product.ts`:** a browser may not read another site's pages, so Vercel runs this one function for us.
+- **Only opening public websites, `fetchPage.ts`:** what could go wrong when a server opens any link it is given, and how private addresses are refused.
+- **What shops tell search engines, `readPage.ts`:** JSON-LD, the hidden block of data most product pages have.
+- **Finding sizes in text, `sizes.ts`:** regular expressions, and why clearer ways of writing a size win over vague ones.
+- **Shapes from numbers, `furnitureParts.ts`:** how a desk is worked out from its width, depth and height, so it is to scale but isn't a copy of the photo.
+- **When a shop says no, `shopLink.ts`:** what the app can still learn from the link itself.
