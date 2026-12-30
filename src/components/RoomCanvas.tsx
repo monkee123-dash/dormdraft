@@ -18,13 +18,29 @@ import { Furniture } from './Furniture'
 import { ABOVE_FURNITURE, Room3D, type View } from './Room3D'
 
 const FIELD_OF_VIEW = 40
+/** Space around the room. There is more above and below, where words lie over the picture. */
+const FIT_MARGIN = { aside: 1.1, above: 1.25 }
 
 /** How far back the camera has to be for the whole room to fit in the picture. */
-function distanceToFit({ width, length, height }: RoomSize, aspect: number) {
-  const radius = (Math.hypot(width, length, height) / 2) * 1.08
-  const halfAngle = (FIELD_OF_VIEW / 2) * (Math.PI / 180)
-  const narrowest = Math.min(halfAngle, Math.atan(Math.tan(halfAngle) * aspect))
-  return radius / Math.sin(narrowest)
+function distanceToFit(size: RoomSize, target: Vector3, position: Vector3, aspect: number) {
+  const back = position.clone().sub(target).normalize()
+  const right = new Vector3(0, 1, 0).cross(back).normalize()
+  const up = back.clone().cross(right)
+  const upEdge = Math.tan((FIELD_OF_VIEW / 2) * (Math.PI / 180))
+  const sideEdge = upEdge * aspect
+
+  // Each corner of the room needs the camera to be at least this far away.
+  const distances = [0, size.width].flatMap((x) =>
+    [0, size.height].flatMap((y) =>
+      [0, size.length].map((z) => {
+        const corner = new Vector3(x, y, z).sub(target)
+        const aside = (Math.abs(corner.dot(right)) / sideEdge) * FIT_MARGIN.aside
+        const above = (Math.abs(corner.dot(up)) / upEdge) * FIT_MARGIN.above
+        return corner.dot(back) + Math.max(aside, above)
+      }),
+    ),
+  )
+  return Math.max(...distances)
 }
 
 /**
@@ -52,14 +68,15 @@ function Orbit({ size, active, held, openings }: CameraProps & { openings: Hole[
   const [camera, setCamera] = useState<Camera3D | null>(null)
   const [target] = useState(() => new Vector3(size.width / 2, size.height * 0.25, size.length / 2))
   const [start] = useState(() => startDirection(openings).add(target))
-  const distance = distanceToFit(size, aspect)
+  const farthest = 2 * distanceToFit(size, target, start, aspect)
 
   // When the window changes shape, keep the angle and only move closer or back.
   useLayoutEffect(() => {
     if (!camera) return
+    const distance = distanceToFit(size, target, camera.position, aspect)
     camera.position.sub(target).setLength(distance).add(target)
     invalidate()
-  }, [camera, target, distance, invalidate])
+  }, [camera, target, size, aspect, invalidate])
 
   return (
     <>
@@ -78,7 +95,7 @@ function Orbit({ size, active, held, openings }: CameraProps & { openings: Hole[
           enableDamping={false}
           target={target}
           minDistance={1}
-          maxDistance={distance * 2}
+          maxDistance={farthest}
           maxPolarAngle={Math.PI * 0.47}
         />
       )}
