@@ -1031,7 +1031,7 @@ input {
   cursor: pointer;
 }
 
-.guide-actions button:last-child {
+.guide-actions .guide-next {
   color: var(--tape);
   background: #fff;
 }
@@ -1259,6 +1259,14 @@ input {
   }
 }
 
+/* On a phone the counts would push the roommates onto a second line. */
+@media (max-width: 40rem) {
+  .side-list span,
+  .side-list li:not(:has(.dot)) {
+    display: none;
+  }
+}
+
 /* Two rows: where to go, then how to look at the room. */
 @media (max-width: 40rem) {
   .planner-bar .choice {
@@ -1331,6 +1339,11 @@ input {
 
   .planner-body {
     flex-direction: row;
+  }
+
+  /* The hint would cover half the room. */
+  .planner .floor-note:not(.selected-bar) {
+    display: none;
   }
 
   .furniture-panel {

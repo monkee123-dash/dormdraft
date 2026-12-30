@@ -197,9 +197,16 @@ function OpeningLabel({ name, hole, size, items }: OpeningLabelProps) {
 const SIZE_LETTER = 7.5
 const TWO_LINES = 44
 
-/** The name of a piece, along its longer side, with its size if there is space for it. */
-function ItemLabel({ item, units, zoom }: { item: Item; units: Units; zoom: number }) {
+type ItemLabelProps = { item: Item; units: Units; zoom: number; selected: boolean }
+
+/**
+ * The name of a piece, along its longer side, with its size if there is space for it.
+ * On a small plan, names much longer than their piece only show while it is selected.
+ */
+function ItemLabel({ item, units, zoom, selected }: ItemLabelProps) {
   const { width, length } = footprint(item)
+  const nameFits = Math.max(width, length) * zoom * 1.3 > item.name.length * SIZE_LETTER
+  if (!nameFits && !selected) return null
   const sizeText = formatFootprint(item, units)
   const sizeFits =
     Math.max(width, length) * zoom > sizeText.length * SIZE_LETTER &&
@@ -284,7 +291,7 @@ function PlanLabels({ size, door, window, items, units, sides, selectedId }: Lab
       <OpeningLabel name="Door" hole={door} size={size} items={fitted} />
       <OpeningLabel name="Window" hole={window} size={size} items={fitted} />
       {fitted.map((item) => (
-        <ItemLabel key={item.id} {...{ item, units, zoom }} />
+        <ItemLabel key={item.id} {...{ item, units, zoom }} selected={item.id === selectedId} />
       ))}
       {selected &&
         spaceAround(selected, items, size).map((space) => (

@@ -70,7 +70,7 @@ export function Guide({ step, view }: { step: GuideStep; view: View }) {
         )}
         {/* The steps after the first need a piece to try them on. */}
         {!(step === 'add' && isEmpty) && (
-          <button type="button" onClick={() => goTo(next)}>
+          <button className="guide-next" type="button" onClick={() => goTo(next)}>
             {next ? 'Next' : 'Done'}
           </button>
         )}
