@@ -44,7 +44,7 @@ export function SelectedBar({ item }: { item: Item }) {
           Shared
         </button>
       )}
-      <button className="button button-quiet" type="button" onClick={() => rotateItem(id)}>
+      <button className="button button-quiet rotate" type="button" onClick={() => rotateItem(id)}>
         Rotate <kbd>R</kbd>
       </button>
       <button className="button button-quiet" type="button" onClick={() => removeItem(id)}>
