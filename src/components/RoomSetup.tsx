@@ -16,6 +16,7 @@ import { Choice } from './Choice'
 import { FloorPlan } from './FloorPlan'
 import { LengthField } from './LengthField'
 import { OpeningFields } from './OpeningFields'
+import { ReadyRooms } from './ReadyRooms'
 import { ReplaceButton } from './ReplaceButton'
 import { RoommateFields } from './RoommateFields'
 
@@ -66,8 +67,10 @@ export function RoomSetup() {
           </p>
         </header>
 
+        <ReadyRooms />
+
         <section className="group">
-          <h2>Room size</h2>
+          <h2>Or set up your own</h2>
           <Choice
             label="Measure in"
             options={['metres', 'feet'] as const}
