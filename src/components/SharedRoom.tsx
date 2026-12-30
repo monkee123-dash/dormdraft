@@ -3,6 +3,7 @@ import { isUntouched, type Layout } from '../layout'
 import { unpackLayout } from '../shareLink'
 import { useRoom } from '../store'
 import { ReplaceButton } from './ReplaceButton'
+import { ListScreen } from './ListScreen'
 import { RoomScreen } from './RoomScreen'
 
 // Loaded with lazy() in App.tsx, which needs a default export.
@@ -13,6 +14,7 @@ import { RoomScreen } from './RoomScreen'
 export default function SharedRoom({ code }: { code: string }) {
   const room = useRoom()
   const [layout, setLayout] = useState<Layout | 'loading' | null>('loading')
+  const [showsList, setShowsList] = useState(false)
 
   useEffect(() => {
     let isCurrent = true
@@ -44,23 +46,27 @@ export default function SharedRoom({ code }: { code: string }) {
     window.location.hash = '#planner'
   }
 
-  return (
-    <RoomScreen
-      layout={layout}
-      selectedId={null}
-      editable={false}
-      note="Shared room, view only"
-      actions={
-        <ReplaceButton
-          className="button"
-          label="Edit a copy"
-          question="Replace your own room?"
-          explanation="You already have a room saved in this browser. Editing a copy of this one replaces it."
-          confirm="Replace my room"
-          needsAsking={!isUntouched(room)}
-          onReplace={() => editCopy(layout)}
-        />
-      }
-    />
+  const note = 'Shared room, view only'
+  const actions = (
+    <>
+      <button
+        className="button button-quiet"
+        type="button"
+        onClick={() => setShowsList(!showsList)}
+      >
+        {showsList ? 'Back to room' : 'Packing list'}
+      </button>
+      <ReplaceButton
+        className="button"
+        label="Edit a copy"
+        question="Replace your own room?"
+        explanation="You already have a room saved in this browser. Editing a copy of this one replaces it."
+        confirm="Replace my room"
+        needsAsking={!isUntouched(room)}
+        onReplace={() => editCopy(layout)}
+      />
+    </>
   )
+  if (showsList) return <ListScreen {...{ layout, note, actions }} />
+  return <RoomScreen {...{ layout, note, actions }} selectedId={null} editable={false} />
 }

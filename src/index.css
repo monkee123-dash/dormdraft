@@ -595,6 +595,195 @@ input {
   border-radius: 3px;
 }
 
+/* Packing list: the pieces on the left, what they cost on the right. */
+.list-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 18rem;
+  align-items: start;
+  gap: 3rem;
+  max-width: 70rem;
+  padding: 1rem 1.25rem 3rem;
+}
+
+.list-body h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.1;
+}
+
+.list-body p {
+  margin: 0.375rem 0 0;
+}
+
+.list-group {
+  margin-top: 1.75rem;
+}
+
+.list-group h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.list-group h3 small {
+  margin-left: auto;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.list-group ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1.5px solid var(--tile-dark);
+}
+
+.list-row {
+  display: grid;
+  grid-template-columns: 1.375rem minmax(0, 1fr) 12.5rem 8.5rem;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  min-height: 4rem;
+  padding: 0.5rem 0;
+  border-top: 1.5px solid var(--tile-dark);
+}
+
+.list-tick,
+.list-tick input {
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
+  margin: 0;
+  accent-color: var(--tape);
+}
+
+.list-piece b {
+  display: block;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.list-piece small {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+}
+
+.list-piece a {
+  color: var(--tape);
+  white-space: nowrap;
+}
+
+.list-row[data-done='true'] .list-piece b {
+  color: var(--ink-soft);
+  text-decoration: line-through;
+}
+
+.list-source select,
+.costs-setting select {
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+}
+
+/* Prices that can't be edited line up with the total above them. */
+.list-price:not(:has(.money-field)) {
+  text-align: right;
+}
+
+.money-box {
+  display: flex;
+  align-items: center;
+  padding-left: 0.625rem;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+}
+
+.money-box input {
+  width: 100%;
+  min-width: 0;
+  padding: 0.5rem 0.625rem 0.5rem 0.375rem;
+  background: none;
+  border: 0;
+  outline: 0;
+}
+
+.money-box:focus-within {
+  border-color: var(--tape);
+  box-shadow: 0 0 0 1.5px var(--tape);
+}
+
+.money-box:has([aria-invalid='true']) {
+  border-color: var(--error);
+  box-shadow: 0 0 0 1.5px var(--error);
+}
+
+/* Stays in view while a long list scrolls. */
+.costs {
+  position: sticky;
+  top: 1rem;
+  padding: 1.25rem;
+  background: var(--tape-pale);
+  border-radius: 8px;
+}
+
+.costs .costs-total {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.costs .costs-over {
+  font-weight: 600;
+  color: var(--error);
+}
+
+.costs-shares {
+  display: grid;
+  gap: 0.375rem;
+  margin: 1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.costs-shares li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.costs-shares span {
+  overflow-wrap: anywhere;
+}
+
+.costs-shares b {
+  margin-left: auto;
+  font-weight: 600;
+  text-align: right;
+}
+
+.costs-settings {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.costs-setting {
+  display: grid;
+  gap: 0.375rem;
+}
+
+.costs .money-box {
+  background: #fff;
+}
+
 .notice {
   max-width: 28rem;
   margin: 20vh auto 0;
@@ -902,5 +1091,43 @@ input {
     gap: 0 0.5rem;
     width: 100%;
     margin: 0;
+  }
+  .list-body {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+  }
+
+  .costs {
+    position: static;
+  }
+}
+
+/* Too narrow for one line: where a piece comes from goes under its name. */
+@media (max-width: 40rem) {
+  .list-row {
+    grid-template-columns: 1.375rem minmax(0, 1fr) 7.5rem;
+  }
+
+  .list-piece {
+    grid-column: 2 / -1;
+  }
+
+  .list-source {
+    grid-column: 2;
+  }
+
+  /* Without a price there is room for the longest choice. */
+  .list-row:has(.list-price:empty) .list-source {
+    grid-column: 2 / -1;
+  }
+
+  .list-price:empty {
+    display: none;
+  }
+}
+
+@media print {
+  .planner-bar .button {
+    display: none;
   }
 }

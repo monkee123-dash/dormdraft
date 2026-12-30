@@ -43,3 +43,9 @@ DormDraft is built by Darsh with help from Claude (Anthropic).
 - **Claude:** designed and wrote all of the code for this step: splitting the floor between roommates, saving in the browser, packing a layout into a link, the view-only page and the tests. Claude also decided that the split is into equal parts, for up to three people, and that a piece belongs to whoever's part its middle is in unless it is marked as shared.
 - **Darsh:** asked in the project brief for a roommate mode, saved layouts and a link that opens the same layout with no server, and decided to start this step early.
 - **Darsh (code):** none in this step.
+
+## Step 8: the packing list and budget (Dec 24, 2026)
+
+- **Claude:** designed and wrote all of the code for this step: the list and its groups, the ticks, reading and adding up prices, the budget, the list in shared links and the tests. Claude also decided that the bed, desk, dresser and wardrobe from the built-in list start as "comes with the room" and everything else as "buy", that shared pieces are split equally, that prices in different currencies aren't converted, and that the budget stays out of shared links.
+- **Darsh:** asked in the project brief for a list of everything placed with its size and owner, a packing or shopping checklist and a rough total, put "calculate costs" in the tagline, and decided to start this step early.
+- **Darsh (code):** none in this step.

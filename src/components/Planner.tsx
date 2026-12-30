@@ -19,6 +19,9 @@ export default function Planner() {
           <a className="button button-quiet" href="#room">
             Edit room
           </a>
+          <a className="button button-quiet" href="#list">
+            Packing list
+          </a>
           <ShareButton />
         </>
       }
