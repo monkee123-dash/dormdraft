@@ -10,9 +10,10 @@ import {
   type RoomSize,
   type Wall,
 } from '../room'
+import type { Side } from '../roommates'
 import { FOOT, formatLength, type Units } from '../units'
 
-type Props = { size: RoomSize; door: Door; window: Opening; units: Units }
+type Props = { size: RoomSize; door: Door; window: Opening; units: Units; sides: Side[] }
 
 // The floor carries on past the drawing so it fills a panel of any shape.
 const FAR = 60
@@ -61,14 +62,48 @@ function OpeningLabel({ name, opening, size, gap }: {
   )
 }
 
+/** Each roommate's part of the floor in their colour, with their name outside the walls. */
+function Sides({ sides, size, scale }: { sides: Side[]; size: RoomSize; scale: number }) {
+  return sides.map(({ name, color, area }, index) => {
+    const { left, right, top, bottom } = area
+    const runsAcross = bottom - top === size.length
+    const place = runsAcross
+      ? `translate(${(left + right) / 2} ${-0.32 * scale})`
+      : `translate(${size.width + 0.32 * scale} ${(top + bottom) / 2}) rotate(90)`
+    // A long name gets smaller letters, so it stays next to its own part.
+    const available = runsAcross ? right - left : bottom - top
+    const fontSize = Math.min(0.2 * scale, available / (name.length * 0.6))
+    return (
+      <g key={index}>
+        <rect className="side" x={left} y={top} width={right - left} height={bottom - top} fill={color} />
+        {index > 0 && (
+          <line
+            className="tape"
+            strokeWidth={0.04 * scale}
+            x1={left}
+            y1={top}
+            x2={runsAcross ? left : right}
+            y2={runsAcross ? bottom : top}
+          />
+        )}
+        <text className="side-name" transform={place} fontSize={fontSize} style={{ fill: color }}>
+          {name}
+        </text>
+      </g>
+    )
+  })
+}
+
 /** The room from above, marked out in tape on a floor of one-foot tiles. */
-export function FloorPlan({ size, door, window, units }: Props) {
+export function FloorPlan({ size, door, window, units, sides }: Props) {
   const { width, length } = size
   const openings = { door: fitOpening(door, size), window: fitOpening(window, size) }
 
   // Text and tape scale with the room, so they look the same size on screen.
   const scale = Math.max(width, length) / 4.3
-  const margin = 0.75 * scale
+  const margin = (sides.length > 0 ? 1 : 0.75) * scale
+  // Names of roommates go between the wall and the room's width.
+  const widthGap = sides.length > 0 && sides[0].area.bottom === length ? 0.7 : 0.36
   const viewBox = [-margin, -margin, width + margin * 2, length + margin * 2].join(' ')
 
   const summary = `Room plan, ${describeRoom(size, door, window, units)}`
@@ -89,6 +124,7 @@ export function FloorPlan({ size, door, window, units }: Props) {
         d={`M${-FAR} ${-FAR}H${FAR}V${FAR}H${-FAR}Z M0 0H${width}V${length}H0Z`}
       />
 
+      <Sides {...{ sides, size, scale }} />
       <Swing door={openings.door} size={size} strokeWidth={0.025 * scale} />
       <g strokeWidth={0.1 * scale}>
         {WALLS.map((wall) => {
@@ -118,7 +154,7 @@ export function FloorPlan({ size, door, window, units }: Props) {
         <OpeningLabel name="Window" opening={openings.window} size={size} gap={0.26 * scale} />
       </g>
       <g className="dimensions" fontSize={0.24 * scale}>
-        <text x={width / 2} y={-0.36 * scale}>
+        <text x={width / 2} y={-widthGap * scale}>
           {formatLength(width, units)}
         </text>
         <text transform={`translate(${-0.36 * scale} ${length / 2}) rotate(-90)`}>

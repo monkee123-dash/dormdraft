@@ -11,6 +11,7 @@ import {
 import { spaceAround, type Space } from '../checks'
 import type { DoorHole, Hole, RoomSize, Wall } from '../room'
 import { fitItem, footprint, type Item } from '../furniture'
+import type { Side } from '../roommates'
 import { useRoom } from '../store'
 import { formatFootprint, formatLength, type Units } from '../units'
 import { Furniture } from './Furniture'
@@ -85,22 +86,23 @@ function Orbit({ size, active, held, openings }: CameraProps & { openings: Hole[
   )
 }
 
-// Space around the plan for its measurements, in metres for a 4.3 m room.
-const PLAN_MARGIN = 0.75
+// Space around the plan for its measurements, in metres for a 4.3 m room. A room
+// that is split needs more, for the names of the roommates.
+const PLAN_MARGIN = { whole: 0.75, split: 1 }
 
 /** How many pixels one metre takes up when the whole plan is in the picture. */
-function planZoom(size: RoomSize, canvas: { width: number; height: number }) {
-  const around = 2 * PLAN_MARGIN * planScale(size)
+function planZoom(size: RoomSize, isSplit: boolean, canvas: { width: number; height: number }) {
+  const around = 2 * PLAN_MARGIN[isSplit ? 'split' : 'whole'] * planScale(size)
   return Math.min(canvas.width / (size.width + around), canvas.height / (size.length + around))
 }
 
 /** The top-down camera: straight above, with no perspective, so sizes stay true. */
-function Overhead({ size, active, held }: CameraProps) {
+function Overhead({ size, active, held, isSplit }: CameraProps & { isSplit: boolean }) {
   const canvas = useThree((state) => state.size)
   const [camera, setCamera] = useState<FlatCamera | null>(null)
   const [target] = useState(() => new Vector3(size.width / 2, 0, size.length / 2))
   const [start] = useState(() => new Vector3(0, 20, 0).add(target))
-  const zoom = planZoom(size, canvas)
+  const zoom = planZoom(size, isSplit, canvas)
 
   return (
     <>
@@ -225,18 +227,40 @@ function SpaceLine({ space, units }: { space: Space; units: Units }) {
 }
 
 /** The names and measurements on the top-down view. */
-function PlanLabels({ size, door, window, items, units }: LabelsProps) {
-  const zoom = useThree((state) => planZoom(size, state.size))
-  const selectedId = useRoom((state) => state.selectedId)
+function PlanLabels({ size, door, window, items, units, sides, selectedId }: LabelsProps) {
+  const isSplit = sides.length > 0
+  const zoom = useThree((state) => planZoom(size, isSplit, state.size))
   const selected = items.find((item) => item.id === selectedId)
   const { width, length } = size
-  const gap = -0.4 * planScale(size)
+  const scale = planScale(size)
+  const gap = -0.4 * scale
+  // Names of roommates side by side go between the wall and the room's width.
+  const namesOnTop = isSplit && sides[0].area.bottom === length
   const fitted = items.map((item) => fitItem(item, size))
   return (
     <>
-      <Label className="plan-size" x={width / 2} z={gap}>
+      <Label className="plan-size" x={width / 2} z={namesOnTop ? -0.72 * scale : gap}>
         {formatLength(width, units)}
       </Label>
+      {sides.map(({ name, color, area }, index) => (
+        <Label
+          key={index}
+          className="plan-side"
+          x={namesOnTop ? (area.left + area.right) / 2 : width - gap}
+          z={namesOnTop ? -0.33 * scale : (area.top + area.bottom) / 2}
+          turn={namesOnTop ? 0 : 90}
+        >
+          <span
+            style={{
+              color,
+              // No longer than the part of the room it belongs to.
+              maxWidth: zoom * (namesOnTop ? area.right - area.left : area.bottom - area.top) * 0.95,
+            }}
+          >
+            {name}
+          </span>
+        </Label>
+      ))}
       <Label className="plan-size" x={gap} z={length / 2} turn={-90}>
         {formatLength(length, units)}
       </Label>
@@ -255,20 +279,28 @@ function PlanLabels({ size, door, window, items, units }: LabelsProps) {
 
 type RoomProps = { size: RoomSize; door: DoorHole; window: Hole }
 
-type LabelsProps = RoomProps & { items: Item[]; units: Units }
+type LabelsProps = RoomProps & {
+  items: Item[]
+  units: Units
+  sides: Side[]
+  selectedId: number | null
+}
 
 type Props = LabelsProps & {
   view: View
   /** The pieces that warnings are about. */
   problemIds: Set<number>
   doorBlocked: boolean
+  /** False when the room is only for looking at, as in a shared link. */
+  editable: boolean
   /** Changing this number puts both cameras back where they started. */
   resets: number
 }
 
 /** The 3D drawing area. It only redraws when something changes, to save battery. */
 export function RoomCanvas(props: Props) {
-  const { size, door, window, items, units, view, problemIds, doorBlocked, resets } = props
+  const { size, door, window, items, units, sides, selectedId } = props
+  const { view, problemIds, doorBlocked, editable, resets } = props
   const select = useRoom((state) => state.select)
   const [dragging, setDragging] = useState(false)
   // The floor fades to white in the distance instead of ending at an edge.
@@ -290,10 +322,11 @@ export function RoomCanvas(props: Props) {
         size={size}
         active={view === 'top-down'}
         held={dragging}
+        isSplit={sides.length > 0}
       />
-      <Room3D {...{ size, door, window, view, doorBlocked }} />
-      <Furniture {...{ items, size, problemIds }} onDragging={setDragging} />
-      {view === 'top-down' && <PlanLabels {...{ size, door, window, items, units }} />}
+      <Room3D {...{ size, door, window, sides, view, doorBlocked }} />
+      <Furniture {...{ items, size, selectedId, problemIds, editable }} onDragging={setDragging} />
+      {view === 'top-down' && <PlanLabels {...{ size, door, window, items, units, sides, selectedId }} />}
     </Canvas>
   )
 }

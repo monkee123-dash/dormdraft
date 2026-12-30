@@ -8,12 +8,16 @@ import {
   type Door,
   type RoomSize,
 } from '../room'
+import { isUntouched, START } from '../layout'
+import { roomSides } from '../roommates'
 import { useRoom } from '../store'
 import { formatLength } from '../units'
 import { Choice } from './Choice'
 import { FloorPlan } from './FloorPlan'
 import { LengthField } from './LengthField'
 import { OpeningFields } from './OpeningFields'
+import { ReplaceButton } from './ReplaceButton'
+import { RoommateFields } from './RoommateFields'
 
 const DIMENSIONS: { key: keyof RoomSize; label: string }[] = [
   { key: 'width', label: 'Width' },
@@ -46,7 +50,8 @@ function HingeChoice({ door, onChange }: { door: Door; onChange: (hinge: Door['h
 
 /** The first screen: the size of the room, and where its door and window are. */
 export function RoomSetup() {
-  const { units, size, door, window, setUnits, setSize, setDoor, setWindow } = useRoom()
+  const room = useRoom()
+  const { units, size, door, window, setUnits, setSize, setDoor, setWindow, setLayout } = room
   const overlapping = openingsOverlap(fitOpening(door, size), fitOpening(window, size))
 
   return (
@@ -115,6 +120,20 @@ export function RoomSetup() {
           units={units}
           onChange={setWindow}
         />
+        <RoommateFields />
+
+        <p className="saved-note hint">
+          Your room is saved in this browser as you go.{' '}
+          <ReplaceButton
+            className="text-button"
+            label="Start over"
+            question="Start over with an empty room?"
+            explanation="This removes the furniture, room size and names you have saved here."
+            confirm="Start over"
+            needsAsking={!isUntouched(room)}
+            onReplace={() => setLayout({ ...START, units })}
+          />
+        </p>
 
         <div className="next-step">
           <a className="button" href="#planner">
@@ -124,7 +143,7 @@ export function RoomSetup() {
       </main>
 
       <aside className="floor" aria-label="Floor plan">
-        <FloorPlan size={size} door={door} window={window} units={units} />
+        <FloorPlan {...{ size, door, window, units }} sides={roomSides(room, size)} />
         <p className="floor-note" role="status">
           {overlapping
             ? 'The door and window overlap. Move one of them along the wall.'

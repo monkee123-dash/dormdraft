@@ -1,6 +1,7 @@
 import { useMemo, useRef, type ReactNode } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
+  Color,
   DataTexture,
   LinearMipmapLinearFilter,
   PlaneGeometry,
@@ -21,11 +22,15 @@ import {
   type Wall,
   type WallPiece,
 } from '../room'
+import type { Side } from '../roommates'
 import { FOOT } from '../units'
 
 export type View = '3D' | 'top-down'
 
 type Props = { size: RoomSize; door: DoorHole; window: Hole }
+
+/** How strongly a roommate's part of the floor takes on their colour. */
+const SIDE_TINT = 0.32
 
 // The scene uses the plan's own numbers: x runs left to right, z runs top to
 // bottom, and y is height. The room's top left corner is at 0, 0.
@@ -329,18 +334,55 @@ function StandingWall({ wall, size, door, window, view }: WallProps & { view: Vi
   )
 }
 
+/** The floor of the room, tinted for each roommate, with tape where their parts meet. */
+function RoomFloor({ size, sides }: { size: RoomSize; sides: Side[] }) {
+  if (sides.length === 0) {
+    return (
+      <Floor x={0} z={0} width={size.width} length={size.length}>
+        <meshBasicMaterial map={roomTiles} />
+      </Floor>
+    )
+  }
+  return sides.map(({ color, area }, index) => {
+    const { left, right, top, bottom } = area
+    const width = right - left
+    const length = bottom - top
+    const runsAcross = length === size.length
+    const line = 0.05
+    return (
+      <group key={index}>
+        <Floor x={left} z={top} width={width} length={length}>
+          <meshBasicMaterial
+            map={roomTiles}
+            color={new Color('#ffffff').lerp(new Color(color), SIDE_TINT)}
+          />
+        </Floor>
+        {index > 0 && (
+          <mesh
+            position={runsAcross ? [left, 0.0015, size.length / 2] : [size.width / 2, 0.0015, top]}
+            rotation-x={-Math.PI / 2}
+          >
+            <planeGeometry args={runsAcross ? [line, length] : [width, line]} />
+            <meshBasicMaterial color={COLORS.tape} />
+          </mesh>
+        )}
+      </group>
+    )
+  })
+}
+
+type RoomProps = Props & { sides: Side[]; view: View; doorBlocked: boolean }
+
 /** The empty room: tiled floor, tape, walls, door and window. */
-export function Room3D(props: Props & { view: View; doorBlocked: boolean }) {
-  const { size, door, window, view, doorBlocked } = props
+export function Room3D(props: RoomProps) {
+  const { size, door, window, sides, view, doorBlocked } = props
   return (
     <>
       <ambientLight intensity={1.9} />
       <directionalLight position={[3, 5, 6]} intensity={1.5} />
       <directionalLight position={[-6, 5, -2]} intensity={1.1} />
 
-      <Floor x={0} z={0} width={size.width} length={size.length}>
-        <meshBasicMaterial map={roomTiles} />
-      </Floor>
+      <RoomFloor {...{ size, sides }} />
       <group position-y={-0.01}>
         <Floor x={-FAR} z={-FAR} width={FAR * 2} length={FAR * 2}>
           <meshBasicMaterial map={outsideTiles} />

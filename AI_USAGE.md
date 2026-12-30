@@ -37,3 +37,9 @@ DormDraft is built by Darsh with help from Claude (Anthropic).
 - **Claude:** designed and wrote all of the code for this step: the checks for overlaps and the door's swing with their tests, the red warnings, the hinge choice, and the measurements on the plan. Claude also decided that rugs may lie under furniture, that a chair may be pushed under a desk or table, and that the door always opens into the room.
 - **Darsh:** asked in the project brief for red warnings when furniture overlaps or blocks the door, and for measurements on the plan, and decided to start this step early.
 - **Darsh (code):** none in this step.
+
+## Step 7: roommate mode, saving and the share link (Dec 24, 2026)
+
+- **Claude:** designed and wrote all of the code for this step: splitting the floor between roommates, saving in the browser, packing a layout into a link, the view-only page and the tests. Claude also decided that the split is into equal parts, for up to three people, and that a piece belongs to whoever's part its middle is in unless it is marked as shared.
+- **Darsh:** asked in the project brief for a roommate mode, saved layouts and a link that opens the same layout with no server, and decided to start this step early.
+- **Darsh (code):** none in this step.

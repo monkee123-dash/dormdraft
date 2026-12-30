@@ -1,12 +1,16 @@
 import { useEffect } from 'react'
 import type { Item } from '../furniture'
+import { ownerOf, roomSides } from '../roommates'
 import { useRoom } from '../store'
 import { formatFootprint } from '../units'
 
 /** What you can do with the selected piece, by button or by key. */
 export function SelectedBar({ item }: { item: Item }) {
-  const { units, rotateItem, removeItem, select } = useRoom()
+  const room = useRoom()
+  const { units, size, rotateItem, removeItem, select, setShared } = room
   const { id, name } = item
+  const sides = roomSides(room, size)
+  const owner = ownerOf(item, sides, size)
 
   useEffect(() => {
     function press(event: KeyboardEvent) {
@@ -28,7 +32,18 @@ export function SelectedBar({ item }: { item: Item }) {
       <span className="selected-piece">
         <b>{name}</b>
         <small>{formatFootprint(item, units)}</small>
+        {sides.length > 0 && <small>{owner ? `On ${owner.name}'s side` : 'Shared'}</small>}
       </span>
+      {sides.length > 0 && (
+        <button
+          className="button button-quiet"
+          type="button"
+          aria-pressed={Boolean(item.shared)}
+          onClick={() => setShared(id, !item.shared)}
+        >
+          Shared
+        </button>
+      )}
       <button className="button button-quiet" type="button" onClick={() => rotateItem(id)}>
         Rotate <kbd>R</kbd>
       </button>

@@ -1,9 +1,8 @@
 // What furniture is, and the rules for where it can stand in the room.
 // All lengths are in metres. x and z are plan positions, as in Room3D.
 
-import type { Kind } from '../shop/kinds'
-import { clamp, type Opening, type RoomSize, type Wall } from './room'
-
+import type { ItemSize, Kind } from '../shop/kinds'
+import { clamp, type Opening, type Range, type RoomSize, type Wall } from './room'
 
 /**
  * A piece of furniture before it is in the room. Every piece carries its own
@@ -20,6 +19,12 @@ export type Piece = {
   shop?: { link: string; price: { amount: number; currency: string } | null }
 }
 
+export const PIECE_LIMITS: Record<keyof ItemSize, Range> = {
+  width: { min: 0.1, max: 5 },
+  depth: { min: 0.1, max: 5 },
+  height: { min: 0.01, max: 4 },
+}
+
 // Footprints come from the project brief. The bed is adjustable, so its height
 // is an estimate.
 export const CATALOG: Piece[] = [
@@ -34,7 +39,12 @@ export const CATALOG: Piece[] = [
 export type Turn = 0 | 1 | 2 | 3
 
 /** One piece of furniture in the room. x and z are the middle of it. */
-export type Item = Piece & Placement & { id: number }
+export type Item = Piece &
+  Placement & {
+    id: number
+    /** Marked as used by everyone, wherever in the room it stands. */
+    shared?: boolean
+  }
 
 type Placement = { x: number; z: number; turn: Turn }
 

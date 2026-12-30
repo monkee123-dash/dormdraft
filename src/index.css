@@ -219,6 +219,26 @@ input {
   box-shadow: 0 0 0 1.5px var(--error);
 }
 
+/* A name for each roommate, next to the colour of their part of the floor */
+.roommate {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.roommate input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.5rem 0.625rem;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+}
+
+.saved-note {
+  margin: 2rem 0 0;
+}
+
 /* Position along the wall */
 .slider {
   display: grid;
@@ -307,6 +327,29 @@ input {
 .planner-bar .choice-options span {
   white-space: nowrap;
   padding: 0.5rem 0.875rem;
+}
+
+/* Says that a shared room can't be changed. */
+.planner-note {
+  margin: 0 auto 0 0;
+  color: var(--ink-soft);
+}
+
+.planner-bar h1:has(+ .planner-note) {
+  margin-right: 0.5rem;
+}
+
+.button[aria-pressed='true'] {
+  background: var(--tape-pale);
+  border-color: var(--tape);
+  box-shadow: inset 0 0 0 1.5px var(--tape);
+}
+
+.share-link {
+  width: 100%;
+  padding: 0.5rem 0.625rem;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
 }
 
 .planner-body {
@@ -422,8 +465,8 @@ input {
   cursor: pointer;
 }
 
-/* Check a piece before it goes in the room. */
-.piece-form {
+/* A window over the page, such as the details of a new piece. */
+.dialog {
   width: min(26rem, calc(100vw - 2rem));
   max-height: calc(100dvh - 2rem);
   padding: 1.5rem;
@@ -432,21 +475,22 @@ input {
   border-radius: 10px;
 }
 
-.piece-form::backdrop {
+.dialog::backdrop {
   background: rgb(23 48 63 / 0.45);
 }
 
-.piece-form form {
+.dialog form,
+.dialog-body {
   display: grid;
   gap: 1rem;
 }
 
-.piece-form h2,
-.piece-form p {
+.dialog h2,
+.dialog p {
   margin: 0;
 }
 
-.piece-form img {
+.dialog img {
   width: 100%;
   height: 10rem;
   object-fit: contain;
@@ -479,7 +523,7 @@ input {
   border-radius: 6px;
 }
 
-.piece-actions {
+.dialog-actions {
   display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
@@ -511,6 +555,17 @@ input {
 
 .plan-size {
   font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.plan-side span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.plan-side {
+  font-size: 1.0625rem;
   font-weight: 700;
 }
 
@@ -579,6 +634,10 @@ input {
   stroke: var(--door);
 }
 
+.side {
+  opacity: 0.32;
+}
+
 .tape,
 .window,
 .door {
@@ -603,6 +662,10 @@ input {
   fill: var(--ink);
   text-anchor: middle;
   dominant-baseline: central;
+}
+
+.side-name {
+  font-weight: 700;
 }
 
 .dimensions {
@@ -663,18 +726,27 @@ input {
   flex: none;
 }
 
-/* What is wrong with the layout. */
-.warnings {
+/* Over the top of the room: warnings on the left, roommates on the right. */
+.scene-top {
   position: absolute;
   top: 1rem;
+  right: 1rem;
   left: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.375rem;
+  pointer-events: none;
+}
+
+/* What is wrong with the layout. */
+.warnings {
   display: grid;
   gap: 0.375rem;
-  max-width: min(24rem, calc(100% - 2rem));
+  max-width: 24rem;
   margin: 0;
   padding: 0;
   list-style: none;
-  pointer-events: none;
 }
 
 .warnings li {
@@ -688,6 +760,39 @@ input {
   color: #fff;
   background: var(--error);
   border-radius: 4px;
+}
+
+/* Whose part of the room is which colour, and how much is in it. */
+.side-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0 0 0 auto;
+  padding: 0.375rem 0.75rem;
+  list-style: none;
+  background: #fff;
+  border-radius: 4px;
+}
+
+.side-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.side-list b {
+  font-weight: 600;
+}
+
+.side-list span {
+  color: var(--ink-soft);
+}
+
+.dot {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
 }
 
 .selected-bar kbd {
@@ -751,10 +856,14 @@ input {
     white-space: nowrap;
   }
 
-  .warnings {
+  .scene-top {
     top: 0.5rem;
+    right: 0.5rem;
     left: 0.5rem;
-    max-width: calc(100% - 1rem);
+  }
+
+  .warnings,
+  .side-list {
     font-size: 0.875rem;
   }
 
@@ -771,9 +880,27 @@ input {
     padding-bottom: 2rem;
   }
 
-  /* Name first, then the view switch across the full width. */
+  /* The name and main buttons first, then the view switch and its reset. */
   .planner-bar .choice {
     order: 1;
+    flex: 1 0 60%;
+  }
+
+  .planner-bar .reset-view {
+    order: 1;
+  }
+
+  /* What is selected gets a line of its own, so none of it is cut off. */
+  .selected-bar {
+    flex-wrap: wrap;
+    padding: 0.5rem;
+  }
+
+  .selected-piece {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
     width: 100%;
+    margin: 0;
   }
 }

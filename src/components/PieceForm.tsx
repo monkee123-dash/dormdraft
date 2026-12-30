@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import { KIND_NAMES, KINDS, typicalSize, type ItemSize, type Kind } from '../../shop/kinds'
+import { PIECE_LIMITS } from '../furniture'
+import { PIECE_NAME_LENGTH } from '../layout'
 import type { Range } from '../room'
 import type { Lookup } from '../shopLink'
 import { useRoom } from '../store'
@@ -8,9 +10,9 @@ import { LengthField } from './LengthField'
 type Props = { start: Lookup | null; onClose: (wasAdded: boolean) => void }
 
 const SIDES: { key: keyof ItemSize; label: string; range: Range }[] = [
-  { key: 'width', label: 'Width', range: { min: 0.1, max: 5 } },
-  { key: 'depth', label: 'Depth', range: { min: 0.1, max: 5 } },
-  { key: 'height', label: 'Height', range: { min: 0.01, max: 4 } },
+  { key: 'width', label: 'Width', range: PIECE_LIMITS.width },
+  { key: 'depth', label: 'Depth', range: PIECE_LIMITS.depth },
+  { key: 'height', label: 'Height', range: PIECE_LIMITS.height },
 ]
 
 function clampSize(size: Partial<ItemSize>) {
@@ -49,7 +51,7 @@ export function PieceForm({ start, onClose }: Props) {
     event.preventDefault()
     addItem({
       kind,
-      name: name.trim() || KINDS[kind].label,
+      name: name.trim().slice(0, PIECE_NAME_LENGTH) || KINDS[kind].label,
       ...size,
       color: shade,
       ...(start && { shop: { link: start.link, price: start.price } }),
@@ -59,7 +61,7 @@ export function PieceForm({ start, onClose }: Props) {
 
   return (
     <dialog
-      className="piece-form"
+      className="dialog"
       ref={dialog}
       aria-labelledby={`${id}-title`}
       onClose={() => onClose(false)}
@@ -83,7 +85,7 @@ export function PieceForm({ start, onClose }: Props) {
           <span className="field-label">Name</span>
           <input
             type="text"
-            maxLength={120}
+            maxLength={PIECE_NAME_LENGTH}
             value={name}
             placeholder={KINDS[kind].label}
             onChange={(event) => setName(event.target.value)}
@@ -122,7 +124,7 @@ export function PieceForm({ start, onClose }: Props) {
             {kind === 'box' ? '' : ` from a typical ${label}`}.
           </p>
         )}
-        <div className="piece-actions">
+        <div className="dialog-actions">
           <button className="button button-quiet" type="button" onClick={() => dialog.current?.close()}>
             Cancel
           </button>

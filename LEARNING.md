@@ -62,3 +62,14 @@ Not covered yet. Topics to cover:
 - **Things that may share floor, `canShareFloor` in `checks.ts`:** why rugs and chairs get their own rule.
 - **Space around a piece, `spaceAround` in `checks.ts`:** how the app finds what is next to each side.
 - **Worked out, not stored, `Planner.tsx`:** why warnings are calculated from the furniture each time instead of being kept in the store.
+
+## Step 7: roommate mode, saving and the share link
+
+Not covered yet. Topics to cover:
+
+- **Whose piece is it, `ownerOf` in `roommates.ts`:** why the owner is worked out from where a piece stands instead of being stored, and why "shared" is stored.
+- **Saving in the browser, `persist` in `store.ts`:** what localStorage is, when it is written, and why the selected piece isn't saved.
+- **A layout inside a link, `shareLink.ts`:** the steps from layout to text to compressed bytes to letters that are safe in an address, and back.
+- **The part after the #, `App.tsx`:** why it never reaches a server, so the names in a link stay between the people who have it.
+- **Never trusting a link, `readLayout` in `layout.ts`:** what someone could put in a link they wrote themselves, and how each value is checked.
+- **Looking without touching, `SharedRoom.tsx`:** why a shared room stays out of the store until "Edit a copy" is pressed.
