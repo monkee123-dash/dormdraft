@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Dialog } from './Dialog'
 
 type Props = {
   className: string
-  label: string
+  label: ReactNode
   question: string
   explanation: string
   /** The words on the button that goes ahead. */

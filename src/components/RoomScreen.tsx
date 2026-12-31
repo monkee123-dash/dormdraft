@@ -1,10 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { findProblems } from '../checks'
 import { describeItems } from '../furniture'
+import { useGuide } from '../guide'
 import type { Layout } from '../layout'
 import { describeRoom, roomHoles } from '../room'
 import { describeSides, roomSides } from '../roommates'
 import { Choice } from './Choice'
+import { Guide } from './Guide'
 import type { View } from './Room3D'
 import { RoomCanvas } from './RoomCanvas'
 import { SideList } from './SideList'
@@ -31,6 +33,8 @@ export function RoomScreen(props: Props) {
   const { units, size, door, window, items, split } = layout
   const [view, setView] = useState<View>('3D')
   const [resets, setResets] = useState(0)
+  const guide = useGuide()
+  const step = editable ? guide.step : null
 
   const holes = roomHoles(size, door, window)
   const sides = roomSides(layout, size)
@@ -44,7 +48,7 @@ export function RoomScreen(props: Props) {
   ].join(' ')
 
   return (
-    <div className="planner">
+    <div className="planner" data-guide={step}>
       <header className="planner-bar">
         <h1>DormDraft</h1>
         {note && <p className="planner-note">{note}</p>}
@@ -78,6 +82,7 @@ export function RoomScreen(props: Props) {
             />
           </div>
           <div className="scene-top">
+            {step && <Guide {...{ step, view }} />}
             <Warnings problems={problems} />
             <SideList {...{ sides, items, size }} />
           </div>
@@ -86,6 +91,14 @@ export function RoomScreen(props: Props) {
               {editable && items.length > 0 && 'Drag furniture to move it. '}
               {view === '3D' ? 'Drag the floor to turn the room.' : 'Drag the floor to move the plan.'}{' '}
               Scroll or pinch to zoom.
+              {editable && !step && (
+                <>
+                  {' '}
+                  <button className="text-button" type="button" onClick={() => guide.goTo('add')}>
+                    Show the tour
+                  </button>
+                </>
+              )}
             </p>
           )}
         </div>

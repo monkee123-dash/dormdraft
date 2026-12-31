@@ -84,3 +84,14 @@ Not covered yet. Topics to cover:
 - **Reading a typed price, `parseMoney` in `money.ts`:** why the comma in "49,99" and the one in "1,299" mean different things.
 - **Decimals that don't add up, `toCents` in `money.ts`:** why 0.1 + 0.2 isn't exactly 0.3 on a computer.
 - **One list, two uses, `ListScreen.tsx`:** how leaving out `onChange` makes the same screen view only for a shared link.
+
+## Step 9: phone layout, ready-made rooms and the tour
+
+Not covered yet. Topics to cover:
+
+- **One page, many screens, `index.css`:** what a media query is, and why a phone on its side gets its own rule about height.
+- **Fitting the room in the picture, `distanceToFit` in `RoomCanvas.tsx`:** how the app works out, for each corner of the room, how far back the camera must be.
+- **Rooms as data, `readyRooms.ts`:** why a ready-made room is only a list of pieces and places, and how the app's own checks prove it has no overlaps.
+- **Asking before replacing, `isReadyRoom`:** how the app knows whether there is work to lose.
+- **A tour that watches you, `guide.ts` and `Guide.tsx`:** how comparing the furniture before and after shows whether a piece was added, moved or turned.
+- **Saved apart from the room, `useGuide`:** why the tour has its own place in localStorage.

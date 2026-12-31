@@ -3,7 +3,7 @@ import { findLink, lookUp, type Lookup } from '../shopLink'
 import { PieceForm } from './PieceForm'
 
 /** Paste a link to furniture in a shop, check what was found, and add it. */
-export function ShopLink() {
+export function ShopLink({ onAdded }: { onAdded: () => void }) {
   const id = useId()
   const [text, setText] = useState('')
   const [isLooking, setIsLooking] = useState(false)
@@ -55,7 +55,9 @@ export function ShopLink() {
           start={found === 'blank' ? null : found}
           onClose={(wasAdded) => {
             setFound(null)
-            if (wasAdded) setText('')
+            if (!wasAdded) return
+            setText('')
+            onAdded()
           }}
         />
       )}

@@ -49,3 +49,9 @@ DormDraft is built by Darsh with help from Claude (Anthropic).
 - **Claude:** designed and wrote all of the code for this step: the list and its groups, the ticks, reading and adding up prices, the budget, the list in shared links and the tests. Claude also decided that the bed, desk, dresser and wardrobe from the built-in list start as "comes with the room" and everything else as "buy", that shared pieces are split equally, that prices in different currencies aren't converted, and that the budget stays out of shared links.
 - **Darsh:** asked in the project brief for a list of everything placed with its size and owner, a packing or shopping checklist and a rough total, put "calculate costs" in the tagline, and decided to start this step early.
 - **Darsh (code):** none in this step.
+
+## Step 9: phone layout, ready-made rooms and the tour (Dec 30, 2026)
+
+- **Claude:** designed and wrote all of the code for this step: the phone and sideways-phone layouts, the camera that fits the room to the screen, the four ready-made rooms and the tests that check them, and the tour. Claude also decided what is in each ready-made room, that swapping rooms keeps names, units and budget, and that the tour moves on when you do what it says.
+- **Darsh:** asked in the project brief for a phone layout, a first-time walkthrough and ready-made layouts, and chose to start them now.
+- **Darsh (code):** none in this step.
