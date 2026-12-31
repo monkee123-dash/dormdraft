@@ -64,34 +64,40 @@ export function ReadyRooms() {
     <section className="group">
       <h2>Start from a ready-made room</h2>
       <ul className="ready-rooms">
-        {READY_ROOMS.map((ready) => (
-          <li key={ready.name}>
-            <ReplaceButton
-              className="ready-room"
-              label={
-                <>
-                  <SmallPlan room={ready} />
-                  <span>
-                    <b>{ready.name}</b>
-                    <small>{ready.people === 1 ? 'For 1 person' : `For ${ready.people} people`}</small>
-                    <small>
-                      {formatLength(ready.size.width, room.units)} by{' '}
-                      {formatLength(ready.size.length, room.units)}
-                    </small>
-                  </span>
-                </>
-              }
-              question={`Replace your room with "${ready.name}"?`}
-              explanation="This replaces the furniture, room size, door and window you have saved here."
-              confirm="Replace my room"
-              needsAsking={!isUntouched(room) && !isReadyRoom(room)}
-              onReplace={() => {
-                room.setLayout(fillFrom(ready, room))
-                window.location.hash = '#planner'
-              }}
-            />
-          </li>
-        ))}
+        {READY_ROOMS.map((ready) => {
+          const lostNames = room.roommates.slice(ready.people).filter((name) => name.trim())
+          return (
+            <li key={ready.name}>
+              <ReplaceButton
+                className="ready-room"
+                label={
+                  <>
+                    <SmallPlan room={ready} />
+                    <span>
+                      <b>{ready.name}</b>
+                      <small>{ready.people === 1 ? 'For 1 person' : `For ${ready.people} people`}</small>
+                      <small>
+                        {formatLength(ready.size.width, room.units)} by{' '}
+                        {formatLength(ready.size.length, room.units)}
+                      </small>
+                    </span>
+                  </>
+                }
+                question={`Replace your room with "${ready.name}"?`}
+                explanation={
+                  'This replaces the furniture, room size, door and window you have saved here.' +
+                  (lostNames.length > 0 ? ` It also removes ${lostNames.join(' and ')} from the roommates.` : '')
+                }
+                confirm="Replace my room"
+                needsAsking={lostNames.length > 0 || (!isUntouched(room) && !isReadyRoom(room))}
+                onReplace={() => {
+                  room.setLayout(fillFrom(ready, room))
+                  window.location.hash = '#planner'
+                }}
+              />
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

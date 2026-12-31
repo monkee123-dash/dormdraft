@@ -4,6 +4,7 @@
 
 import { KIND_NAMES } from '../shop/kinds'
 import { PIECE_LIMITS, SOURCES, type Item, type Piece, type Turn } from './furniture'
+import { readUrl } from './links'
 import { CURRENCIES, MOST_MONEY, type Currency } from './money'
 import {
   clamp,
@@ -94,9 +95,9 @@ function readOpening(value: unknown, width: Range, fallback: Opening): Opening {
 
 function readShop(value: unknown): Piece['shop'] {
   const { link, price } = fields(value)
-  if (typeof link !== 'string' || link.length > LONGEST_LINK || !URL.canParse(link)) return undefined
+  if (typeof link !== 'string' || link.length > LONGEST_LINK) return undefined
   // Only web pages: an address such as "javascript:..." would run code when opened.
-  if (!['http:', 'https:'].includes(new URL(link).protocol)) return undefined
+  if (!['http:', 'https:'].includes(readUrl(link)?.protocol ?? '')) return undefined
   const { amount, currency } = fields(price)
   const known = money(amount)
   const isPrice =

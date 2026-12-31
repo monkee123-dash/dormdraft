@@ -95,3 +95,13 @@ Not covered yet. Topics to cover:
 - **Asking before replacing, `isReadyRoom`:** how the app knows whether there is work to lose.
 - **A tour that watches you, `guide.ts` and `Guide.tsx`:** how comparing the furniture before and after shows whether a piece was added, moved or turned.
 - **Saved apart from the room, `useGuide`:** why the tour has its own place in localStorage.
+
+## Step 10: testing and bug fixes
+
+Not covered yet. Topics to cover:
+
+- **Unseen but still in charge, `Dialog.tsx`:** how a window opened inside a hidden part of the page could freeze a phone, and what a portal does about it.
+- **A click is not a drag, `DRAG_START` in `Furniture.tsx`:** why the pointer has to travel 5 pixels before anything moves.
+- **Not hiding a mistake, `PieceForm.tsx`:** why the form stops at a size that is out of range instead of using another one.
+- **Labels made by hand, `Label` in `RoomCanvas.tsx`:** why one React root per label caused errors, and how a label follows the camera without one.
+- **Under a loft bed, `spaceUnderBed` in `furnitureParts.ts`:** how the drawing and the overlap check share the same heights.

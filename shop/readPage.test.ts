@@ -72,12 +72,25 @@ test('says no to pages that are not about a product', () => {
   expect(readPage('<title>Our story</title>', PAGE)).toBeNull()
 })
 
+test.each(['Products', 'Desks &amp; Computer Desks'])(
+  'says no to a page that lists many products, such as "%s"',
+  (title) => {
+    // IKEA sends links to products it no longer sells to a page like this.
+    const html = `<title>${title} - IKEA</title><meta property="og:title" content="${title}"/>
+      <meta property="og:type" content="product.group"/>`
+    expect(readPage(html, PAGE)).toBeNull()
+  },
+)
+
 test.each([
   ['Mesh office desk chair', 'chair'],
   ['Twin XL platform bed frame', 'bed'],
   ['5-shelf bookcase', 'shelves'],
   ['Bedside table', 'nightstand'],
   ['Desk lamp', 'lamp'],
+  ['Loft bed with desk and shelves', 'bed'],
+  ['Desk w/ bookcase', 'desk'],
+  ['Set with 2 chairs', 'chair'],
   ['Wall poster', 'box'],
 ])('takes "%s" for a %s', (name, kind) => {
   expect(guessKind(name)).toBe(kind)

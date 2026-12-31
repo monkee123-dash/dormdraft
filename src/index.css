@@ -600,12 +600,12 @@ input {
 }
 
 /* Presses go through a label to the furniture under it. */
-.plan-label-holder {
-  pointer-events: none;
-}
-
 .plan-label {
-  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: max-content;
+  pointer-events: none;
   font-weight: 600;
   white-space: nowrap;
   user-select: none;
@@ -616,13 +616,9 @@ input {
   font-weight: 700;
 }
 
-.plan-side span {
-  display: block;
+.plan-side {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.plan-side {
   font-size: 1.0625rem;
   font-weight: 700;
 }
@@ -1259,8 +1255,8 @@ input {
   }
 }
 
-/* On a phone the counts would push the roommates onto a second line. */
-@media (max-width: 40rem) {
+/* On a phone the counts would push the roommates onto a second line, over the room. */
+@media (max-width: 40rem), (min-width: 35rem) and (max-height: 30rem) {
   .side-list span,
   .side-list li:not(:has(.dot)) {
     display: none;

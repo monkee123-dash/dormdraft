@@ -115,9 +115,15 @@ export const KINDS: Record<Kind, KindInfo> = {
 
 export const KIND_NAMES = Object.keys(KINDS) as Kind[]
 
+function findKind(text: string) {
+  return KIND_NAMES.find((kind) => KINDS[kind].words.test(text))
+}
+
 export function guessKind(name: string): Kind {
   const text = name.toLowerCase()
-  return KIND_NAMES.find((kind) => KINDS[kind].words.test(text)) ?? 'box'
+  // What comes after "with" is an extra: a "loft bed with desk" is a bed.
+  const [main] = text.split(/\bwith\b|\bw\//)
+  return findKind(main) ?? findKind(text) ?? 'box'
 }
 
 const INCH = 0.0254

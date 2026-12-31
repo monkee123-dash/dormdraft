@@ -3,6 +3,7 @@
 
 import { guessKind } from '../shop/kinds'
 import { readAddress, type Product } from '../shop/readPage'
+import { readUrl } from './links'
 
 export type Lookup = Product & {
   link: string
@@ -21,8 +22,7 @@ const CANT_REACH = "The shop's page couldn't be opened just now."
 export function findLink(text: string) {
   const inText = text.match(/https?:\/\/[^\s"'<>]+/i)?.[0]
   const link = inText ?? `https://${text.trim()}`
-  if (!URL.canParse(link)) return null
-  return new URL(link).hostname.includes('.') ? link : null
+  return readUrl(link)?.hostname.includes('.') ? link : null
 }
 
 export async function lookUp(link: string): Promise<Lookup> {

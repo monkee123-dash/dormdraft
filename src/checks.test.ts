@@ -47,6 +47,17 @@ test('lets rugs lie under furniture and chairs go under desks', () => {
   expect(texts([rug, piece({ kind: 'rug', name: 'Mat' })])).toEqual(['Rug and Mat overlap'])
 })
 
+test('lets low furniture go under a loft bed, but not tall furniture or under a low bed', () => {
+  const loft = piece({ kind: 'bed', name: 'Loft bed', width: 0.97, depth: 2.03, height: 1.8 })
+  const desk = piece({ kind: 'desk', name: 'Desk', height: 0.76 })
+  const wardrobe = piece({ kind: 'wardrobe', name: 'Wardrobe', height: 1.82 })
+  expect(texts([loft, desk])).toEqual([])
+  expect(texts([desk, loft])).toEqual([])
+  expect(texts([loft, wardrobe])).toEqual(['Loft bed and Wardrobe overlap'])
+  expect(texts([{ ...loft, name: 'Bed', height: 0.6 }, desk])).toEqual(['Bed and Desk overlap'])
+  expect(texts([{ ...loft, name: 'Bunk bed' }, desk])).toEqual(['Bunk bed and Desk overlap'])
+})
+
 test('the door swings into the room on every wall', () => {
   for (const wall of WALLS) {
     for (const hinge of ['start', 'end'] as const) {

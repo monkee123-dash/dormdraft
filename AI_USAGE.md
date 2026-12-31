@@ -55,3 +55,9 @@ DormDraft is built by Darsh with help from Claude (Anthropic).
 - **Claude:** designed and wrote all of the code for this step: the phone and sideways-phone layouts, the camera that fits the room to the screen, the four ready-made rooms and the tests that check them, and the tour. Claude also decided what is in each ready-made room, that swapping rooms keeps names, units and budget, and that the tour moves on when you do what it says.
 - **Darsh:** asked in the project brief for a phone layout, a first-time walkthrough and ready-made layouts, and chose to start them now.
 - **Darsh (code):** none in this step.
+
+## Step 10: testing and bug fixes (Dec 31, 2026)
+
+- **Claude:** tested every feature in Chrome and in the Firefox and WebKit engines (WebKit is the one Safari uses, but this was not Safari itself or a real phone), and found and fixed the bugs: a phone screen that froze, clicks that pushed furniture into its neighbour, a wrong size that was added without saying so, hidden errors from the plan's labels, IKEA links to products that are no longer sold, and a few smaller ones. Claude also decided that low furniture may stand under a loft bed.
+- **Darsh:** decided to have the whole app tested before friends try it.
+- **Darsh (code):** none in this step.
