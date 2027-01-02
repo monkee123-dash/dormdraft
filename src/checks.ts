@@ -3,6 +3,7 @@
 
 import type { Kind } from '../shop/kinds'
 import { areaOf, areasOverlap, fitItem, footprint, TOUCHING, type Area, type Item } from './furniture'
+import { spaceUnderBed } from './furnitureParts'
 import { clamp, doorSwing, fitOpening, type Door, type RoomSize } from './room'
 
 export type Problem = {
@@ -14,10 +15,20 @@ export type Problem = {
 
 const TABLES: Kind[] = ['desk', 'table']
 
-/** Rugs go under everything, and a chair can be pushed in under a desk or table. */
+/** True when one piece is a loft bed and the other is low enough to stand under it. */
+function goesUnder(bed: Item, other: Item) {
+  return bed.kind === 'bed' && other.height <= spaceUnderBed(bed) + TOUCHING
+}
+
+/**
+ * Rugs go under everything, a chair can be pushed in under a desk or table, and
+ * low furniture can stand under a loft bed.
+ */
 function canShareFloor(a: Item, b: Item) {
   if (a.kind === 'rug' || b.kind === 'rug') return a.kind !== b.kind
   return (
+    goesUnder(a, b) ||
+    goesUnder(b, a) ||
     (a.kind === 'chair' && TABLES.includes(b.kind)) ||
     (b.kind === 'chair' && TABLES.includes(a.kind))
   )

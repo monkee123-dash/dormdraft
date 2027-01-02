@@ -8,6 +8,8 @@ import { useRoom } from '../store'
 import { FurnitureBody } from './FurnitureBody'
 import { WARNING } from './Room3D'
 
+/** How many pixels the pointer has to travel before a press counts as a drag. */
+const DRAG_START = 5
 const TAPE = '#1f66b0'
 const TAPE_WIDTH = 0.05
 
@@ -120,11 +122,15 @@ export function Furniture(props: Props) {
 
     const start = pointOnPlane(event.nativeEvent)
     if (!start) return
-    const { pointerId } = event.nativeEvent
+    const { pointerId, clientX, clientY } = event.nativeEvent
+    let hasMoved = false
 
     // Listening on the window keeps the drag going when the pointer leaves the piece.
     const move = (moved: PointerEvent) => {
       if (moved.pointerId !== pointerId) return
+      // Hands shake a little. Without this, a click could push a piece into its neighbour.
+      hasMoved ||= Math.hypot(moved.clientX - clientX, moved.clientY - clientY) >= DRAG_START
+      if (!hasMoved) return
       const point = pointOnPlane(moved)
       if (point) moveItem(item.id, item.x + point.x - start.x, item.z + point.z - start.z)
     }

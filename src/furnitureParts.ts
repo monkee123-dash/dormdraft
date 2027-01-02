@@ -85,9 +85,8 @@ function cabinet(size: Size, rows: number, columns: number, lift: number, isDoor
   return parts
 }
 
-function bed({ width, depth, height, name }: Body) {
-  if (/\bmattress\b/i.test(name) && height < 0.5) return [box(0, 0, 0, width, height, depth, 'cloth')]
-
+/** The heights of a bed's frame and what lies on it, worked out from its full height. */
+function bedLevels(height: number) {
   // Shops give the height to the top of the headboard, or of a loft's rails.
   const isLoft = height > 1.4
   const hasHeadboard = height > 0.75
@@ -97,6 +96,19 @@ function bed({ width, depth, height, name }: Body) {
   const mattress = Math.min(0.2, mattressTop * 0.4)
   const rail = Math.min(0.14, mattressTop * 0.25)
   const frameTop = mattressTop - mattress
+  return { isLoft, hasHeadboard, pillow, mattressTop, mattress, rail, frameTop }
+}
+
+/** How high furniture under a bed can be. Only a loft leaves space, and a bunk has a bed there. */
+export function spaceUnderBed({ height, name }: Pick<Piece, 'height' | 'name'>) {
+  const { isLoft, frameTop, rail } = bedLevels(height)
+  return isLoft && !/\bbunk/i.test(name) ? frameTop - rail : 0
+}
+
+function bed({ width, depth, height, name }: Body) {
+  if (/\bmattress\b/i.test(name) && height < 0.5) return [box(0, 0, 0, width, height, depth, 'cloth')]
+
+  const { isLoft, hasHeadboard, pillow, mattressTop, mattress, rail, frameTop } = bedLevels(height)
   const board = 0.05
 
   const back = hasHeadboard ? board : 0

@@ -160,6 +160,8 @@ function withoutSize(name: string) {
 /** Null when the page doesn't look like it is about one product. */
 export function readPage(html: string, pageUrl: string): Product | null {
   const data = readProductData(html)
+  // A list of many products. IKEA sends links to things it no longer sells to one.
+  if (!('name' in data) && meta(html, 'og:type') === 'product.group') return null
   const isProduct = 'name' in data || meta(html, 'og:type').includes('product')
   const title = meta(html, 'og:title') || decode(html.match(/<title[^>]*>([^<]*)/i)?.[1] ?? '')
   const name = withoutShopName((asText(data.name) || title).replace(/\s+/g, ' ').trim(), html)

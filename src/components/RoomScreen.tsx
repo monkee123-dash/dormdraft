@@ -84,7 +84,8 @@ export function RoomScreen(props: Props) {
           <div className="scene-top">
             {step && <Guide {...{ step, view }} />}
             <Warnings problems={problems} />
-            <SideList {...{ sides, items, size }} />
+            {/* The plan has the names on it, and this would cover the room's width. */}
+            {view === '3D' && <SideList {...{ sides, items, size }} />}
           </div>
           {footer || (
             <p className="floor-note">

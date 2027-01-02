@@ -1,10 +1,11 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { KIND_NAMES, KINDS, typicalSize, type ItemSize, type Kind } from '../../shop/kinds'
 import { PIECE_LIMITS } from '../furniture'
 import { PIECE_NAME_LENGTH } from '../layout'
 import type { Range } from '../room'
 import type { Lookup } from '../shopLink'
 import { useRoom } from '../store'
+import { Dialog } from './Dialog'
 import { LengthField } from './LengthField'
 
 type Props = { start: Lookup | null; onClose: (wasAdded: boolean) => void }
@@ -30,8 +31,6 @@ function list(words: string[]) {
 
 /** Shows what is known about a piece so it can be checked before it goes in the room. */
 export function PieceForm({ start, onClose }: Props) {
-  const id = useId()
-  const dialog = useRef<HTMLDialogElement>(null)
   const { units, addItem } = useRoom()
   const [name, setName] = useState(start?.name ?? '')
   const [kind, setKind] = useState<Kind>(start?.kind ?? 'desk')
@@ -40,15 +39,16 @@ export function PieceForm({ start, onClose }: Props) {
   const [color, setColor] = useState(start?.color ?? null)
   const [hasPhoto, setHasPhoto] = useState(Boolean(start?.image))
 
-  useEffect(() => dialog.current?.showModal(), [])
-
   const label = KINDS[kind].label.toLowerCase()
   const size = { ...typicalSize(kind, name), ...known }
   const guessed = SIDES.filter(({ key }) => known[key] === undefined).map(({ key }) => key)
   const shade = color ?? KINDS[kind].color
 
-  function add(event: FormEvent) {
+  function add(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    // Adding it now would quietly use another size than the one in the box.
+    const mistake = event.currentTarget.querySelector<HTMLInputElement>('[aria-invalid="true"]')
+    if (mistake) return mistake.focus()
     addItem({
       kind,
       name: name.trim().slice(0, PIECE_NAME_LENGTH) || KINDS[kind].label,
@@ -61,16 +61,11 @@ export function PieceForm({ start, onClose }: Props) {
   }
 
   return (
-    <dialog
-      className="dialog"
-      ref={dialog}
-      aria-labelledby={`${id}-title`}
+    <Dialog
+      title={start ? 'Check the details' : 'Add your own piece'}
       onClose={() => onClose(false)}
-      // R and Delete act on furniture in the room, so keep typing in here.
-      onKeyDown={(event) => event.stopPropagation()}
     >
       <form onSubmit={add}>
-        <h2 id={`${id}-title`}>{start ? 'Check the details' : 'Add your own piece'}</h2>
         {start?.problem && (
           <p className="piece-problem">{start.problem} Copy the size from the page to finish.</p>
         )}
@@ -115,6 +110,7 @@ export function PieceForm({ start, onClose }: Props) {
             value={size[key]}
             range={range}
             units={units}
+            keepsMistakes
             onChange={(metres) => setKnown((sides) => ({ ...sides, [key]: metres }))}
           />
         ))}
@@ -126,7 +122,7 @@ export function PieceForm({ start, onClose }: Props) {
           </p>
         )}
         <div className="dialog-actions">
-          <button className="button button-quiet" type="button" onClick={() => dialog.current?.close()}>
+          <button className="button button-quiet" type="button" onClick={() => onClose(false)}>
             Cancel
           </button>
           <button className="button" type="submit">
@@ -134,7 +130,7 @@ export function PieceForm({ start, onClose }: Props) {
           </button>
         </div>
       </form>
-    </dialog>
+    </Dialog>
   )
 }
 

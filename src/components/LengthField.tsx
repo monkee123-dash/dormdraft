@@ -14,6 +14,8 @@ type Props = {
   value: number // metres
   range: Range // metres
   units: Units
+  /** Leaves a length that is out of range in its box, for forms that check before they send. */
+  keepsMistakes?: boolean
   onChange: (metres: number) => void
 }
 
@@ -44,7 +46,7 @@ function readBoxes(boxes: string[], range: Range) {
 }
 
 /** A length input: one box in metres, or a feet box and an inches box. */
-export function LengthField({ label, value, range, units, onChange }: Props) {
+export function LengthField({ label, value, range, units, keepsMistakes, onChange }: Props) {
   const id = useId()
   // While someone is typing, the boxes show their text exactly as typed.
   const [draft, setDraft] = useState<string[] | null>(null)
@@ -65,6 +67,7 @@ export function LengthField({ label, value, range, units, onChange }: Props) {
   function finish(event: FocusEvent<HTMLDivElement>) {
     // Moving from the feet box to the inches box isn't finishing.
     if (event.currentTarget.contains(event.relatedTarget)) return
+    if (isInvalid && keepsMistakes) return
     setWasRejected(isInvalid)
     setDraft(null)
   }

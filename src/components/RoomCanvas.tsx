@@ -1,6 +1,6 @@
-import { useLayoutEffect, useState, type ReactNode } from 'react'
-import { Html, OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei'
-import { Canvas, useThree } from '@react-three/fiber'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { OrbitControls, OrthographicCamera, PerspectiveCamera } from '@react-three/drei'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import {
   MOUSE,
   TOUCH,
@@ -152,23 +152,58 @@ function planScale({ width, length }: RoomSize) {
   return Math.max(width, length) / 4.3
 }
 
-type LabelProps = { x: number; z: number; turn?: number; className?: string; children: ReactNode }
+type LabelProps = {
+  x: number
+  z: number
+  text: string
+  /** A smaller second line. */
+  detail?: string
+  turn?: number
+  className?: string
+  color?: string
+  /** In pixels. Longer text is cut short. */
+  maxWidth?: number
+}
 
-/** Text lying on the plan at a point on the floor. */
-function Label({ x, z, turn = 0, className = '', children }: LabelProps) {
-  return (
-    <Html
-      position={[x, 0, z]}
-      center
-      pointerEvents="none"
-      wrapperClass="plan-label-holder"
-      zIndexRange={[0, 0]}
-    >
-      <span className={`plan-label ${className}`} style={{ rotate: `${turn}deg` }}>
-        {children}
-      </span>
-    </Html>
-  )
+/**
+ * Text lying on the plan at a point on the floor. The drawing area can't hold text,
+ * so this is an ordinary element over it, moved along with the camera. It is made by
+ * hand because drei's `Html` gives each label a React root of its own, and removing
+ * many of those while React is drawing makes it throw errors.
+ */
+function Label({ x, z, text, detail, turn = 0, className = '', color = '', maxWidth }: LabelProps) {
+  const get = useThree((state) => state.get)
+  const label = useRef<HTMLElement | null>(null)
+
+  const place = useCallback(() => {
+    if (!label.current) return
+    const { camera, size } = get()
+    camera.updateMatrixWorld()
+    const point = new Vector3(x, 0, z).project(camera)
+    const across = ((point.x + 1) / 2) * size.width
+    const down = ((1 - point.y) / 2) * size.height
+    label.current.style.transform = `translate(${across}px, ${down}px) translate(-50%, -50%) rotate(${turn}deg)`
+  }, [get, x, z, turn])
+
+  useLayoutEffect(() => {
+    const element = document.createElement('span')
+    element.className = `plan-label ${className}`
+    element.style.color = color
+    if (maxWidth !== undefined) element.style.maxWidth = `${maxWidth}px`
+    element.append(text)
+    if (detail) {
+      const small = document.createElement('small')
+      small.append(detail)
+      element.append(small)
+    }
+    get().gl.domElement.parentElement?.append(element)
+    label.current = element
+    return () => element.remove()
+  }, [get, text, detail, className, color, maxWidth])
+
+  useLayoutEffect(place)
+  useFrame(place)
+  return null
 }
 
 type OpeningLabelProps = { name: string; hole: Hole; size: RoomSize; items: Item[] }
@@ -190,7 +225,7 @@ function OpeningLabel({ name, hole, size, items }: OpeningLabelProps) {
     return Math.abs(item.x - x) < width / 2 + reach && Math.abs(item.z - z) < length / 2 + reach
   })
   if (isCovered) return null
-  return <Label {...{ x, z, turn }}>{name}</Label>
+  return <Label {...{ x, z, turn }} text={name} />
 }
 
 // Roughly how much room the size takes up under a name, in pixels.
@@ -212,10 +247,14 @@ function ItemLabel({ item, units, zoom, selected }: ItemLabelProps) {
     Math.max(width, length) * zoom > sizeText.length * SIZE_LETTER &&
     Math.min(width, length) * zoom > TWO_LINES
   return (
-    <Label className="plan-item" x={item.x} z={item.z} turn={length > width ? -90 : 0}>
-      {item.name}
-      {sizeFits && <small>{sizeText}</small>}
-    </Label>
+    <Label
+      className="plan-item"
+      x={item.x}
+      z={item.z}
+      turn={length > width ? -90 : 0}
+      text={item.name}
+      detail={sizeFits ? sizeText : undefined}
+    />
   )
 }
 
@@ -243,9 +282,7 @@ function SpaceLine({ space, units }: { space: Space; units: Units }) {
           <meshBasicMaterial color="#17303f" />
         </mesh>
       ))}
-      <Label className="plan-space" x={x} z={z}>
-        {formatLength(distance, units)}
-      </Label>
+      <Label className="plan-space" x={x} z={z} text={formatLength(distance, units)} />
     </>
   )
 }
@@ -263,9 +300,12 @@ function PlanLabels({ size, door, window, items, units, sides, selectedId }: Lab
   const fitted = items.map((item) => fitItem(item, size))
   return (
     <>
-      <Label className="plan-size" x={width / 2} z={namesOnTop ? -0.72 * scale : gap}>
-        {formatLength(width, units)}
-      </Label>
+      <Label
+        className="plan-size"
+        x={width / 2}
+        z={namesOnTop ? -0.72 * scale : gap}
+        text={formatLength(width, units)}
+      />
       {sides.map(({ name, color, area }, index) => (
         <Label
           key={index}
@@ -273,21 +313,19 @@ function PlanLabels({ size, door, window, items, units, sides, selectedId }: Lab
           x={namesOnTop ? (area.left + area.right) / 2 : width - gap}
           z={namesOnTop ? -0.33 * scale : (area.top + area.bottom) / 2}
           turn={namesOnTop ? 0 : 90}
-        >
-          <span
-            style={{
-              color,
-              // No longer than the part of the room it belongs to.
-              maxWidth: zoom * (namesOnTop ? area.right - area.left : area.bottom - area.top) * 0.95,
-            }}
-          >
-            {name}
-          </span>
-        </Label>
+          text={name}
+          color={color}
+          // No longer than the part of the room it belongs to.
+          maxWidth={zoom * (namesOnTop ? area.right - area.left : area.bottom - area.top) * 0.95}
+        />
       ))}
-      <Label className="plan-size" x={gap} z={length / 2} turn={-90}>
-        {formatLength(length, units)}
-      </Label>
+      <Label
+        className="plan-size"
+        x={gap}
+        z={length / 2}
+        turn={-90}
+        text={formatLength(length, units)}
+      />
       <OpeningLabel name="Door" hole={door} size={size} items={fitted} />
       <OpeningLabel name="Window" hole={window} size={size} items={fitted} />
       {fitted.map((item) => (
